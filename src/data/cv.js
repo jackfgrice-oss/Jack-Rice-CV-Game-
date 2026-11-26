@@ -1,12 +1,12 @@
 // Single entry point for CV data. Scenes never import cv.json directly:
 // they call these helpers, so no CV text ends up in scene files.
 
-import cvData from '../../content/cv.json';
-import { LEVEL_DESIGN } from '../config.js';
+import cvData from '../../content/cv.json' with { type: 'json' };
+import { LEVEL_DESIGN, KITS } from '../config.js';
 import { validateCv } from './validate.js';
 
 export const cv = cvData;
-export const validation = validateCv(cvData, LEVEL_DESIGN);
+export const validation = validateCv(cvData, LEVEL_DESIGN, { kitCodes: Object.keys(KITS) });
 
 const byId = new Map();
 for (const q of cv.qualifications || []) byId.set(q.id, { kind: 'qualification', value: q });

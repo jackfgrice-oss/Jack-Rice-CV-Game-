@@ -1,0 +1,174 @@
+{
+ "sheets": {
+  "jack_casual": {
+   "file": "gen/jack_casual.png",
+   "frameWidth": 24,
+   "frameHeight": 32,
+   "frames": [
+    "idle",
+    "walk0",
+    "walk1",
+    "walk2",
+    "walk3",
+    "jump"
+   ]
+  },
+  "jack_football": {
+   "file": "gen/jack_football.png",
+   "frameWidth": 24,
+   "frameHeight": 32,
+   "frames": [
+    "idle",
+    "walk0",
+    "walk1",
+    "walk2",
+    "walk3",
+    "jump"
+   ]
+  },
+  "jack_military": {
+   "file": "gen/jack_military.png",
+   "frameWidth": 24,
+   "frameHeight": 32,
+   "frames": [
+    "idle",
+    "walk0",
+    "walk1",
+    "walk2",
+    "walk3",
+    "jump"
+   ]
+  },
+  "jack_suit": {
+   "file": "gen/jack_suit.png",
+   "frameWidth": 24,
+   "frameHeight": 32,
+   "frames": [
+    "idle",
+    "walk0",
+    "walk1",
+    "walk2",
+    "walk3",
+    "jump"
+   ]
+  },
+  "player_gb": {
+   "file": "gen/player_gb.png",
+   "frameWidth": 12,
+   "frameHeight": 18,
+   "frames": [
+    "idle",
+    "walkA",
+    "walkB",
+    "tackle"
+   ]
+  },
+  "player_swe": {
+   "file": "gen/player_swe.png",
+   "frameWidth": 12,
+   "frameHeight": 18,
+   "frames": [
+    "idle",
+    "walkA",
+    "walkB",
+    "tackle"
+   ]
+  },
+  "player_rus": {
+   "file": "gen/player_rus.png",
+   "frameWidth": 12,
+   "frameHeight": 18,
+   "frames": [
+    "idle",
+    "walkA",
+    "walkB",
+    "tackle"
+   ]
+  },
+  "player_fin": {
+   "file": "gen/player_fin.png",
+   "frameWidth": 12,
+   "frameHeight": 18,
+   "frames": [
+    "idle",
+    "walkA",
+    "walkB",
+    "tackle"
+   ]
+  },
+  "jack_topdown_football": {
+   "file": "gen/jack_topdown_football.png",
+   "frameWidth": 12,
+   "frameHeight": 18,
+   "frames": [
+    "idle",
+    "walkA",
+    "walkB",
+    "tackle"
+   ]
+  },
+  "jack_topdown_military": {
+   "file": "gen/jack_topdown_military.png",
+   "frameWidth": 12,
+   "frameHeight": 18,
+   "frames": [
+    "idle",
+    "walkA",
+    "walkB"
+   ]
+  },
+  "soldier_0": {
+   "file": "gen/soldier_0.png",
+   "frameWidth": 12,
+   "frameHeight": 18,
+   "frames": [
+    "idle",
+    "walkA",
+    "walkB"
+   ]
+  },
+  "soldier_1": {
+   "file": "gen/soldier_1.png",
+   "frameWidth": 12,
+   "frameHeight": 18,
+   "frames": [
+    "idle",
+    "walkA",
+    "walkB"
+   ]
+  },
+  "soldier_2": {
+   "file": "gen/soldier_2.png",
+   "frameWidth": 12,
+   "frameHeight": 18,
+   "frames": [
+    "idle",
+    "walkA",
+    "walkB"
+   ]
+  },
+  "soldier_3": {
+   "file": "gen/soldier_3.png",
+   "frameWidth": 12,
+   "frameHeight": 18,
+   "frames": [
+    "idle",
+    "walkA",
+    "walkB"
+   ]
+  }
+ },
+ "images": {
+  "bg_sky": "gen/bg_sky.png",
+  "bg_far": "gen/bg_far.png",
+  "bg_mid": "gen/bg_mid.png",
+  "token_trait": "gen/token_trait.png",
+  "token_ba": "gen/token_ba.png",
+  "token_target": "gen/token_target.png",
+  "token_contract": "gen/token_contract.png",
+  "flag": "gen/flag.png"
+ },
+ "levels": {
+  "background": "gen/background.json"
+ }
+}

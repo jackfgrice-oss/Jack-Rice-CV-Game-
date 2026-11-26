@@ -6,6 +6,8 @@ import { getLevelContent, getLevelKeys } from '../data/cv.js';
 import { LEVEL_DESIGN } from '../config.js';
 import { section, chipList, qualificationEntry, itemCard, headlineStats, roleMetaLine } from './cvBlocks.js';
 
+const HELMET = `${import.meta.env.BASE_URL}assets/brand/helmet_32.png`;
+
 export function openSummaryCard({ scene, levelId, collected = new Set(), continueLabel = 'Continue', onContinue }) {
   const c = getLevelContent(levelId);
   const number = LEVEL_DESIGN.findIndex((d) => d.id === levelId) + 1;
@@ -45,15 +47,19 @@ export function openSummaryCard({ scene, levelId, collected = new Set(), continu
     el(
       'div',
       { class: 'card' },
+      el('div', { class: 'card-title' }, el('img', { src: HELMET, alt: '' }), el('span', {}, `Level ${number} complete · ${c.design.name}`)),
       el(
-        'header',
-        { class: 'card-header' },
-        el('p', { class: 'eyebrow' }, `Level ${number} · ${c.design.name}`),
-        el('h2', { id: titleId }, c.level.title),
-        el('p', { class: 'status' }, `Level complete · ${got} of ${keys.length} collected`),
+        'div',
+        { class: 'card-inner' },
+        el(
+          'header',
+          { class: 'card-header' },
+          el('h2', { id: titleId }, c.level.title),
+          el('p', { class: 'status' }, `${got} of ${keys.length} collected`),
+        ),
+        body,
+        el('footer', { class: 'card-footer' }, continueBtn),
       ),
-      body,
-      el('footer', { class: 'card-footer' }, continueBtn),
     ),
   );
 

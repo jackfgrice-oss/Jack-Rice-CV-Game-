@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { PALETTE } from '../config.js';
+import { UI, HUB_LETTERBOX } from '../config.js';
+import { setLetterbox } from '../ui/stage.js';
 import { getMeta, getProfile, getQualifications, getSkills, getTopLevelRoles, getChildRoles } from '../data/cv.js';
 import { setSkipMode, goToScene } from '../ui/SkipButton.js';
 import { el, mountForScene } from '../ui/dom.js';
@@ -17,7 +18,8 @@ export default class Debrief extends Phaser.Scene {
 
   create() {
     setSkipMode('back');
-    this.cameras.main.setBackgroundColor(PALETTE.bg);
+    this.cameras.main.setBackgroundColor(UI.navy_dk);
+    setLetterbox(HUB_LETTERBOX);
 
     const page = mountForScene(this, this.render());
     page.querySelector('h1').focus({ preventScroll: true });
@@ -70,6 +72,7 @@ export default class Debrief extends Phaser.Scene {
         el(
           'header',
           { class: 'cv-header' },
+          el('img', { src: `${import.meta.env.BASE_URL}assets/brand/helmet_64.png`, alt: '' }),
           el(
             'h1',
             { id: 'debrief-name', tabindex: '-1' },

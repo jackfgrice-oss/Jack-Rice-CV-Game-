@@ -2,3 +2,6 @@ node_modules/
 dist/
 .DS_Store
 *.log
+# Personal photos and third-party reference images: never commit or publish
+docs/art/references/
+__pycache__/

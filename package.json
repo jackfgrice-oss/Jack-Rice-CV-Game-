@@ -6,12 +6,15 @@
   "scripts": {
     "dev": "vite",
     "validate": "node scripts/validate-cv.mjs",
+    "sprites": "python3 scripts/sprites/build.py",
     "check": "node scripts/check-cv-text.mjs",
     "prebuild": "npm run validate && npm run check",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/pixelify-sans": "^5.3.0",
+    "@fontsource/press-start-2p": "^5.3.0",
     "phaser": "^4.2.1"
   },
   "devDependencies": {

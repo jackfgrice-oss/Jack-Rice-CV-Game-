@@ -1,31 +1,25 @@
-// Game constants. No CV text lives here: only ids that point into content/cv.json,
+// Game constants. Colours come from docs/art/art-spec.json (the source of truth
+// for the look). No CV text lives here: only ids that point into content/cv.json,
 // plus game text (level names, button labels) that makes no claims about Jack.
 
-export const PALETTE = {
-  bg: '#0f1720',
-  panel: '#17212b',
-  panelEdge: '#2a3947',
-  text: '#e8edf2',
-  subtle: '#c2ccd6', // secondary text
-  muted: '#a3aeba', // "missed" text: still readable on panel
-  pathOpen: '#8fa3b5',
-  accent: '#f2b33d',
-  accentText: '#1a1300',
-  locked: '#4a5866',
-  focus: '#7cc4ff',
-  levels: {
-    background: '#2f6f8f',
-    football: '#3f7d3a',
-    military: '#6b6a3a',
-    pa: '#6a4a8c',
-  },
-};
+import artSpec from '../docs/art/art-spec.json' with { type: 'json' };
+
+export const ART = artSpec;
+export const UI = artSpec.palettes.UI;
+export const PALETTES = artSpec.palettes;
+export const KITS = artSpec.kits;
+// The PA palette key is the firm's name; look it up by prefix so the name stays out of code.
+const PA_PALETTE = Object.entries(PALETTES).find(([k]) => k.startsWith('PA '))[1];
+export const JACK = artSpec.jack;
+
+export const STAGE = { width: artSpec.resolution.width, height: artSpec.resolution.height, tile: artSpec.resolution.tile };
+export const HUD_HEIGHT = 16;
 
 // Hex string -> 0xRRGGBB for Phaser.
 export const toHex = (css) => parseInt(css.replace('#', ''), 16);
 
-export const FONT_FAMILY =
-  'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+export const FONT_HEAD = '"Press Start 2P", monospace';
+export const FONT_BODY = '"Pixelify Sans", system-ui, sans-serif';
 
 export const REDUCED_MOTION =
   typeof window !== 'undefined' &&
@@ -41,52 +35,51 @@ export const STORAGE_KEY = 'jrcv:progress:v1';
 
 // Level design. Order here is the play order and must match cv.json `levels`.
 // `refs` lists every cv.json id the level's design depends on; the validator
-// checks each one exists and belongs to that level.
+// checks each one exists and belongs to that level. `palette` names the entry
+// in art-spec.json and `letterbox` its darkest colour, used around the stage.
 export const LEVEL_DESIGN = [
   {
     id: 'background',
     scene: 'Background',
     name: 'Pre-season',
+    palette: 'Background',
+    letterbox: PALETTES.Background.road,
     includes: ['tagline', 'profile'],
-    refs: {
-      qualifications: ['ba'],
-      roles: ['dw-sales'],
-      items: {},
-    },
+    refs: { qualifications: ['ba'], roles: ['dw-sales'], items: {} },
   },
   {
     id: 'football',
     scene: 'Football',
     name: 'Game day',
+    palette: 'Football',
+    letterbox: PALETTES.Football.night_sky,
     includes: [],
     refs: {
       qualifications: [],
       roles: ['athlete'],
       items: {
-        checkpoints: ['ntu-renegades', 'international', 'army-mvp'],
+        // One drive per entry in gb-caps.caps, in order; the first tackle of
+        // each drive shows these items.
+        driveItems: ['ntu-renegades', 'international', 'army-mvp'],
         finale: ['gb-caps'],
       },
+      capsItem: 'gb-caps',
     },
   },
   {
     id: 'military',
     scene: 'Military',
     name: 'Operations',
+    palette: 'Military',
+    letterbox: PALETTES.Military.ops_bg,
     includes: [],
     refs: {
       qualifications: ['rmas'],
       roles: ['army-ops'],
       items: {
-        primary: [
-          'targeting',
-          'adventurous-training',
-          'wales',
-          'specialist-equipment',
-          'wessex-storm',
-          'nato',
-        ],
+        primary: ['targeting', 'adventurous-training', 'wales', 'specialist-equipment', 'wessex-storm', 'nato'],
         finale: ['commendation'],
-        // Bonus intel = every other army-ops item (derived in Phase 3).
+        // Bonus intel = every other army-ops item.
       },
     },
   },
@@ -94,6 +87,8 @@ export const LEVEL_DESIGN = [
     id: 'pa',
     scene: 'PA',
     name: 'Delivery',
+    palette: Object.keys(PALETTES).find((k) => k.startsWith('PA ')),
+    letterbox: PA_PALETTE.carpet,
     includes: ['skills'],
     refs: {
       qualifications: ['csm', 'cmi-l7'],
@@ -104,3 +99,5 @@ export const LEVEL_DESIGN = [
     },
   },
 ];
+
+export const HUB_LETTERBOX = PALETTES['Hub map'].sea_dk;

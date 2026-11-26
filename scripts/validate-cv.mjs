@@ -5,7 +5,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { validateCv } from '../src/data/validate.js';
-import { LEVEL_DESIGN } from '../src/config.js';
+import { LEVEL_DESIGN, KITS } from '../src/config.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cvPath = join(root, 'content', 'cv.json');
@@ -18,7 +18,7 @@ try {
   process.exit(1);
 }
 
-const { errors, warnings } = validateCv(cv, LEVEL_DESIGN);
+const { errors, warnings } = validateCv(cv, LEVEL_DESIGN, { kitCodes: Object.keys(KITS) });
 
 if (cv.meta?.cvPdf && !existsSync(join(root, 'public', cv.meta.cvPdf))) {
   warnings.push(`public CV PDF not found at public/${cv.meta.cvPdf} (the Debrief download link will be marked unavailable)`);

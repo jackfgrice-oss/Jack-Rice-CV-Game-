@@ -1,22 +1,40 @@
-// "Skip to CV": a fixed HTML button above the canvas, on every scene.
-// On the Debrief it becomes "Back to map".
+// The HTML buttons pinned to the stage: "Skip to CV" (bottom-left, always
+// visible), "Skip level" beside it when offered, and the control hint
+// (bottom-right; hidden on touch devices, where the on-screen buttons replace it).
 
 let game = null;
 let mode = 'hidden';
 
-const button = () => document.getElementById('skip');
+const $ = (id) => document.getElementById(id);
 
 export function initSkipButton(g) {
   game = g;
-  button().addEventListener('click', onClick);
+  $('skip').addEventListener('click', onClick);
 }
 
 // 'skip' | 'back' | 'hidden'
 export function setSkipMode(next) {
   mode = next;
-  const b = button();
+  const b = $('skip');
   b.hidden = next === 'hidden';
-  b.textContent = next === 'back' ? 'Back to map' : 'Skip to CV';
+  b.textContent = next === 'back' ? 'BACK TO MAP' : 'SKIP TO CV';
+}
+
+export function setHint(text) {
+  const h = $('hint');
+  h.textContent = text || '';
+  h.hidden = !text;
+}
+
+export function setSkipLevel(onClick) {
+  const b = $('skip-level');
+  b.hidden = !onClick;
+  b.onclick = onClick
+    ? () => {
+        b.blur();
+        onClick();
+      }
+    : null;
 }
 
 export function goToScene(key, data) {
@@ -31,6 +49,6 @@ export function goToScene(key, data) {
 
 function onClick() {
   // Drop focus so Space on the next scene isn't swallowed by this button.
-  button().blur();
+  $('skip').blur();
   goToScene(mode === 'back' ? 'Hub' : 'Debrief');
 }

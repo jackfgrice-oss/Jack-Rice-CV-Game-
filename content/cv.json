@@ -253,8 +253,13 @@
           "id": "gb-caps",
           "type": "achievement",
           "label": "Team GB",
-          "detail": "Three caps for Team GB – the third against Finland in Helsinki, October 2026.",
-          "stat": { "to": 3, "caption": "GB caps" }
+          "detail": "Three caps for Team GB, against Sweden, Russia and Finland – the third in Helsinki, October 2026.",
+          "stat": { "to": 3, "caption": "GB caps" },
+          "caps": [
+            { "opponent": "Sweden", "code": "SWE" },
+            { "opponent": "Russia", "code": "RUS" },
+            { "opponent": "Finland", "code": "FIN", "venue": "Helsinki", "date": "2026-10" }
+          ]
         }
       ]
     }

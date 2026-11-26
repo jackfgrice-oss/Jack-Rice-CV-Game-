@@ -14,7 +14,7 @@ const cv = JSON.parse(readFileSync(join(root, 'content', 'cv.json'), 'utf8'));
 
 // Machine fields, not CV text. `levels` is skipped as a whole: it only holds ids
 // and the four section names, which double as scene names (Background, Military).
-const SKIP_KEYS = new Set(['id', 'parentId', 'type', 'start', 'end', 'cvPdf', 'levels']);
+const SKIP_KEYS = new Set(['id', 'parentId', 'type', 'start', 'end', 'cvPdf', 'levels', 'code', 'date']);
 const MIN_LEN = 3;
 const WINDOW = 5;
 

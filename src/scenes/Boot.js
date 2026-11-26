@@ -3,7 +3,7 @@ import { validation } from '../data/cv.js';
 import { loadProgress, resetProgress } from '../data/progress.js';
 import { setSkipMode } from '../ui/SkipButton.js';
 import { el, uiRoot } from '../ui/dom.js';
-import { PALETTE } from '../config.js';
+import { UI } from '../config.js';
 
 export default class Boot extends Phaser.Scene {
   constructor() {
@@ -12,7 +12,7 @@ export default class Boot extends Phaser.Scene {
 
   create() {
     setSkipMode('hidden');
-    this.cameras.main.setBackgroundColor(PALETTE.bg);
+    this.cameras.main.setBackgroundColor(UI.ink);
 
     const { errors, warnings } = validation;
     warnings.forEach((w) => console.warn(`cv.json: ${w}`));
@@ -37,7 +37,11 @@ export default class Boot extends Phaser.Scene {
       loadProgress();
     }
 
-    this.scene.start('Hub');
+    // Make sure the pixel fonts are ready before any canvas text is drawn.
+    const fonts = ['8px "Press Start 2P"', '16px "Pixelify Sans"', 'bold 16px "Pixelify Sans"'];
+    Promise.all(fonts.map((f) => document.fonts.load(f)))
+      .catch(() => {})
+      .then(() => this.scene.start('Hub'));
   }
 
   showErrors(errors) {

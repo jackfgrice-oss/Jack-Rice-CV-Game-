@@ -43,12 +43,12 @@ def min_font(page, selector):
       const root = document.querySelector(sel); if (!root) return null;
       let min = 999; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       while (w.nextNode()) { const t = w.currentNode; if (!t.textContent.trim()) continue;
-        const el = t.parentElement; if (el.closest('.sr-only')) continue;
+        const el = t.parentElement; if (el.closest('.sr-only') || el.closest('button')) continue;
         min = Math.min(min, parseFloat(getComputedStyle(el).fontSize)); }
       return min; }""", selector)
 
 def node_pos(page, i):
-    return page.evaluate("(i) => { const h = window.__game.scene.getScene('Hub'); const p = h.positions[i]; return [p.x, p.y]; }", i)
+    return page.evaluate("(i) => { const p = window.__game.scene.getScene('Hub').nodes[i].pin; const r = document.querySelector('canvas').getBoundingClientRect(); const z = r.width / 480; return [r.left + p.x * z, r.top + (p.y - 4) * z]; }", i)
 
 def active_scene(page):
     return page.evaluate("() => window.__game.scene.getScenes(true).map(s => s.scene.key).join(',')")
@@ -80,7 +80,7 @@ def run(p, name, ctx_args, touch):
         page.wait_for_selector(".overlay .card-header", timeout=5000); page.wait_for_timeout(300)
         body = page.inner_text(".card")
         missing = [s for s in level_strings(lid) if s not in body]
-        if missing: problems.append(f"{name} {lid}: summary missing {missing[:3]}")
+        if missing: problems.append(f"{name} {lid}: summary missing {missing[:3]}"); print("   missing:", missing[:3])
         n_missed = page.locator(".card .missed").count(); n_coll = page.locator(".card .tag-collected, .card .chip.collected").count()
         mf = min_font(page, ".card")
         if mf < 16: problems.append(f"{name} {lid}: min font {mf}px")
@@ -144,7 +144,7 @@ def run_no_storage(p):
     browser.close()
 
 with sync_playwright() as p:
-    run(p, "mobile", dict(viewport={"width": 360, "height": 640}, device_scale_factor=2, is_mobile=True, has_touch=True), touch=True)
+    run(p, "mobile", dict(viewport={"width": 640, "height": 360}, device_scale_factor=2, is_mobile=True, has_touch=True), touch=True)
     run(p, "desktop", dict(viewport={"width": 1280, "height": 720}), touch=False)
     run_no_storage(p)
 

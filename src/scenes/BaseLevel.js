@@ -1,11 +1,12 @@
 import Phaser from 'phaser';
-import { PALETTE, FONT_FAMILY, LEVEL_DESIGN, REDUCED_MOTION } from '../config.js';
+import { UI, STAGE, LEVEL_DESIGN, REDUCED_MOTION, FONT_HEAD } from '../config.js';
 import { getDesign, getLevel, getLevelKeys, getItem, getQualification, getRole, getMeta, getSkills } from '../data/cv.js';
 import { completeLevel } from '../data/progress.js';
-import { setSkipMode } from '../ui/SkipButton.js';
+import { setSkipMode, setHint, setSkipLevel } from '../ui/SkipButton.js';
+import { setLetterbox } from '../ui/stage.js';
 import { openSummaryCard } from '../ui/SummaryCard.js';
 import { openFactCard } from '../ui/FactCard.js';
-import { createHud } from '../ui/Hud.js';
+import { HudBar } from '../ui/HudBar.js';
 import { roleMetaLine } from '../ui/cvBlocks.js';
 import { el, mountForScene } from '../ui/dom.js';
 
@@ -35,10 +36,14 @@ export default class BaseLevel extends Phaser.Scene {
     this.pausedByCard = false;
     this.pausedByBlur = false;
     this.finished = false;
-    this.cameras.main.setBackgroundColor(PALETTE.levels[this.levelId]);
+    this.cameras.main.setBackgroundColor(this.design.letterbox);
+    setLetterbox(this.design.letterbox);
+    setSkipLevel(null);
+    setHint(null);
 
-    this.hud = createHud(this, { onSkipLevel: () => this.finish() });
-    this.hud.setCount(0, this.keys.length);
+    // Top bar: "1 PRE-SEASON" left; levels fill the centre and right.
+    this.hud = new HudBar(this, { left: `${this.index + 1} ${this.design.name.toUpperCase()}` });
+    this.updateHudCount();
 
     this.onBlur = () => this.setBlurPaused(true);
     this.onFocus = () => this.setBlurPaused(false);
@@ -56,15 +61,19 @@ export default class BaseLevel extends Phaser.Scene {
     return this.pausedByCard || this.pausedByBlur || this.finished;
   }
 
+  // Default HUD centre text; levels override for their own counters.
+  updateHudCount() {
+    this.hud.setCenter(`ITEMS ${this.collected.size}/${this.keys.length}`);
+  }
+
   // ---- stub (replaced per level) ----
   build() {
     this.add
-      .text(this.scale.width / 2, this.scale.height / 2, `Level ${this.index + 1}: ${this.design.name}`, {
-        fontFamily: FONT_FAMILY,
-        fontSize: '24px',
-        fontStyle: 'bold',
-        color: PALETTE.text,
-        resolution: Math.min(window.devicePixelRatio || 1, 3),
+      .text(STAGE.width / 2, STAGE.height / 2, `LEVEL ${this.index + 1}: ${this.design.name.toUpperCase()}`, {
+        fontFamily: FONT_HEAD,
+        fontSize: '8px',
+        color: UI.paper,
+        resolution: 1,
       })
       .setOrigin(0.5);
     // No gameplay yet: mark every other item collected so both card styles show.
@@ -117,7 +126,7 @@ export default class BaseLevel extends Phaser.Scene {
     if (!this.keys.includes(key)) throw new Error(`collect: "${key}" is not a key in level "${this.levelId}"`);
     const isNew = !this.collected.has(key);
     this.collected.add(key);
-    this.hud.setCount(this.collected.size, this.keys.length);
+    this.updateHudCount();
     const [kind, id] = [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)];
     const props = { onClose };
     if (kind === 'tagline') {
@@ -154,7 +163,7 @@ export default class BaseLevel extends Phaser.Scene {
   // should offer "Skip level" (two failures in a row).
   registerFail() {
     this.failStreak += 1;
-    if (this.failStreak >= 2) this.hud.showSkip();
+    if (this.failStreak >= 2) setSkipLevel(() => this.finish());
     return this.failStreak >= 2;
   }
 
@@ -169,10 +178,10 @@ export default class BaseLevel extends Phaser.Scene {
       return;
     }
     const cam = this.cameras.main;
-    cam.fadeOut(120, 15, 23, 32);
+    cam.fadeOut(120, 22, 20, 28);
     cam.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       cb();
-      cam.fadeIn(160, 15, 23, 32);
+      cam.fadeIn(160, 22, 20, 28);
     });
   }
 
@@ -181,7 +190,8 @@ export default class BaseLevel extends Phaser.Scene {
     if (this.finished) return;
     this.finished = true;
     this.applyPause();
-    this.hud.hideSkip();
+    setSkipLevel(null);
+    setHint(null);
     const isLast = this.index === LEVEL_DESIGN.length - 1;
     const next = LEVEL_DESIGN[this.index + 1];
     openSummaryCard({

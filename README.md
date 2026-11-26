@@ -25,10 +25,14 @@ npm run preview    # serve the production build
 - `src/data/validate.js` is shared by the prebuild check and the Boot scene.
 - Text-heavy UI (SummaryCard, Debrief, Skip to CV) is HTML layered over the canvas, so it stays selectable and at full size on phones.
 
+## Art kit
+
+`npm run sprites` (Python 3 + Pillow) regenerates `public/assets/gen/`: Jack's animation sheets in all four outfits, the top-down players in each kit, the soldiers, and the Background level's parallax layers, pickup icons and `background.json` layout. Colours come from `docs/art/art-spec.json`; the pixel maps are in `scripts/sprites/`. The output is committed, so `npm run build` needs no Python.
+
 ## Status
 
-Phase 2 is done: the Background level ("Pre-season") is complete and sets the pattern for the others.
+Phase 2 (art kit) and Phase 3 (Background level, final art) are done.
 
-- `src/scenes/BaseLevel.js` holds the shared level behaviour: collected keys and HUD, FactCards that pause play, checkpoint respawn with "Skip level" after two failures in a row, pause on blur, and the SummaryCard.
-- `src/ui/FactCard.js`, `StatCounter.js`, `TouchControls.js` and `Hud.js` are the reusable pieces.
+- 480×270 stage with integer zoom where possible, letterboxed in the level's darkest colour. Portrait phones get a rotate prompt; the HTML cards and Debrief work in either orientation.
+- `src/scenes/BaseLevel.js` holds the shared level behaviour: collected keys and HUD bar, FactCards that pause play, checkpoint respawn with "Skip level" after two failures in a row, pause on blur, and the SummaryCard.
 - Football, Military and PA are still stubs that go straight to their SummaryCard.

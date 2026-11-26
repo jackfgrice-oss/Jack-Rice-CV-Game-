@@ -9,7 +9,7 @@ const isStr = (v) => typeof v === 'string';
 const isNonEmpty = (v) => isStr(v) && v.trim().length > 0;
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 
-export function validateCv(cv, design = []) {
+export function validateCv(cv, design = [], { kitCodes = null } = {}) {
   const errors = [];
   const warnings = [];
   const err = (msg) => errors.push(msg);
@@ -119,6 +119,18 @@ export function validateCv(cv, design = []) {
         }
         if (!isNonEmpty(it.label)) err(`${iw} (${it.id}): label must be a non-empty string`);
         if (!isNonEmpty(it.detail)) err(`${iw} (${it.id}): detail must be a non-empty string`);
+        if (it.caps !== undefined) {
+          if (!Array.isArray(it.caps) || !it.caps.length) err(`${iw} (${it.id}): caps must be a non-empty array`);
+          else
+            it.caps.forEach((c, k) => {
+              if (!isNonEmpty(c.opponent) || !/^[A-Z]{3}$/.test(c.code || '')) err(`${iw} (${it.id}): caps[${k}] needs opponent and a 3-letter code`);
+              else if (kitCodes && !kitCodes.includes(c.code)) err(`${iw} (${it.id}): caps[${k}] code "${c.code}" has no kit in art-spec.json`);
+              if (c.date !== undefined && !YM.test(c.date)) err(`${iw} (${it.id}): caps[${k}].date must be YYYY-MM`);
+            });
+          if (it.stat && isNum(it.stat.to) && Array.isArray(it.caps) && it.caps.length !== it.stat.to) {
+            err(`${iw} (${it.id}): stat.to (${it.stat.to}) does not match the number of caps (${it.caps.length})`);
+          }
+        }
         if (it.stat !== undefined) {
           const s = it.stat;
           if (!isNum(s.to)) err(`${iw} (${it.id}): stat.to must be a number`);
@@ -209,6 +221,14 @@ export function validateCv(cv, design = []) {
     (refs.epics || []).forEach((id) => {
       if (!levelRoles.has(id)) err(`design "${d.id}" epic: role "${id}" is not in this level`);
     });
+    if (refs.capsItem) {
+      const item = (cv.roles || []).flatMap((r) => r.items || []).find((x) => x.id === refs.capsItem);
+      if (!item) err(`design "${d.id}": caps item "${refs.capsItem}" does not exist`);
+      else if (!Array.isArray(item.caps)) err(`design "${d.id}": item "${refs.capsItem}" has no caps array for the drives`);
+      else if ((refs.items?.driveItems || []).length !== item.caps.length) {
+        err(`design "${d.id}": ${refs.items.driveItems.length} drive items for ${item.caps.length} caps`);
+      }
+    }
   });
   if (design.length && cv.levels?.length !== design.length) {
     err(`cv.json has ${cv.levels?.length} levels; the game expects ${design.length}`);
