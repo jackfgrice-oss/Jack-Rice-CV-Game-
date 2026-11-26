@@ -169,10 +169,15 @@
   "flag": "gen/flag.png",
   "fb_day": "gen/fb_day.png",
   "fb_dusk": "gen/fb_dusk.png",
-  "fb_night": "gen/fb_night.png"
+  "fb_night": "gen/fb_night.png",
+  "mil_map": "gen/mil_map.png",
+  "mil_ops": "gen/mil_ops.png",
+  "rain_heavy": "gen/rain_heavy.png",
+  "rain_light": "gen/rain_light.png"
  },
  "levels": {
   "background": "gen/background.json",
-  "football": "gen/football.json"
+  "football": "gen/football.json",
+  "military": "gen/military.json"
  }
 }

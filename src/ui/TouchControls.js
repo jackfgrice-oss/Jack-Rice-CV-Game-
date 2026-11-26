@@ -10,6 +10,7 @@ const NAMES = { left: 'Move left', right: 'Move right', up: 'Move up', down: 'Mo
 export function createTouchControls(scene, { directions = ['left', 'right'], action = true, actionLabel = 'Action' } = {}) {
   const state = { left: false, right: false, up: false, down: false, action: false };
   let actionQueued = false;
+  let root = null;
   const api = {
     state,
     enabled: IS_TOUCH,
@@ -50,7 +51,7 @@ export function createTouchControls(scene, { directions = ['left', 'right'], act
     bind(b, dir);
     pad.append(b);
   }
-  const root = el('div', { class: 'touch-controls', 'aria-hidden': 'false' }, pad);
+  root = el('div', { class: 'touch-controls', 'aria-hidden': 'false' }, pad);
   if (action) {
     const b = el('button', { type: 'button', class: 'touch-btn touch-action', 'aria-label': actionLabel }, LABELS.action);
     bind(b, 'action');
