@@ -1,0 +1,58 @@
+import Phaser from 'phaser';
+import { validation } from '../data/cv.js';
+import { loadProgress, resetProgress } from '../data/progress.js';
+import { setSkipMode } from '../ui/SkipButton.js';
+import { el, uiRoot } from '../ui/dom.js';
+import { PALETTE } from '../config.js';
+
+export default class Boot extends Phaser.Scene {
+  constructor() {
+    super('Boot');
+  }
+
+  create() {
+    setSkipMode('hidden');
+    this.cameras.main.setBackgroundColor(PALETTE.bg);
+
+    const { errors, warnings } = validation;
+    warnings.forEach((w) => console.warn(`cv.json: ${w}`));
+
+    if (errors.length) {
+      errors.forEach((e) => console.error(`cv.json: ${e}`));
+      this.showErrors(errors);
+      return;
+    }
+
+    // ?reset clears saved progress (handy for testing), then tidies the URL.
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('reset')) {
+      resetProgress();
+      url.searchParams.delete('reset');
+      try {
+        window.history.replaceState(null, '', url.toString());
+      } catch {
+        // ignore
+      }
+    } else {
+      loadProgress();
+    }
+
+    this.scene.start('Hub');
+  }
+
+  showErrors(errors) {
+    uiRoot().append(
+      el(
+        'div',
+        { class: 'page', role: 'alert' },
+        el(
+          'div',
+          { class: 'page-inner' },
+          el('h1', {}, 'cv.json has errors'),
+          el('p', {}, 'Fix these in content/cv.json and reload:'),
+          el('ul', { class: 'error-list' }, errors.map((e) => el('li', {}, e))),
+        ),
+      ),
+    );
+  }
+}

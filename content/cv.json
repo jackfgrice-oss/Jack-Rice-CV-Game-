@@ -1,0 +1,269 @@
+{
+  "meta": {
+    "name": "Jack Rice",
+    "postNominals": "BA (Hons)",
+    "tagline": ["Performance Optimisation", "Complex Delivery", "Instinctive Leadership"],
+    "location": "London & Hybrid",
+    "contact": {
+      "email": "jackfgrice@gmail.com",
+      "linkedin": "https://www.linkedin.com/in/jack-rice-ath"
+    },
+    "cvPdf": "assets/Jack_Rice_CV_public.pdf"
+  },
+
+  "profile": "Driven and impactful consultant at PA Consulting, former British Army Officer and former professional athlete, combining operational experience with structured project delivery to drive complex technology change. Extensive experience leading, developing and empowering diverse teams, optimising performance and driving continuous improvement through coaching, mentoring and feedback. Aligns people, process, and purpose to deliver measurable results and value. Plans and manages the delivery of complex operations, projects and change in challenging environments, promoting an agile mind-set, setting clear objectives, removing blockers, resolving conflict, and fostering accountability. An influential communicator who forges strong relationships and unites stakeholders behind shared goals.",
+
+  "qualifications": [
+    { "id": "ba", "title": "BA (Hons) Business Management including a year in industry", "issuer": "Nottingham Trent University" },
+    { "id": "cmi-l7", "title": "Level 7 Diploma in Management", "issuer": "CMI" },
+    { "id": "csm", "title": "Certified Scrum Master", "issuer": "Scrum Alliance" },
+    { "id": "rmas", "title": "Officer Training", "issuer": "Royal Military Academy Sandhurst" }
+  ],
+
+  "skills": [
+    "Leadership & Management",
+    "Complex Project Delivery",
+    "Empowering Teams",
+    "Performance Optimisation",
+    "Continual Improvement",
+    "Coaching & Mentoring",
+    "Stakeholder Management",
+    "Requirements Definition",
+    "Emotional Intelligence",
+    "Conflict Management",
+    "Managing Risks & Dependencies",
+    "Cross-functional Leadership",
+    "Reporting",
+    "Operating Model Design"
+  ],
+
+  "roles": [
+    {
+      "id": "pa-consultant",
+      "title": "Consultant Analyst",
+      "org": "PA Consulting – Defence & Security",
+      "start": "2026-09",
+      "end": null,
+      "description": "Consultant in PA's Defence & Security team, working within the Delivery capability to help Defence clients plan and deliver complex technology change.",
+      "items": []
+    },
+    {
+      "id": "pa-archive",
+      "parentId": "pa-consultant",
+      "title": "Project Manager – Defence Digital Archive Service",
+      "org": "PA Consulting",
+      "start": "2026-09",
+      "end": null,
+      "items": [
+        {
+          "id": "archive-controls",
+          "type": "achievement",
+          "label": "Reshaping delivery",
+          "detail": "Leading a complex technological change project as Project Manager, coordinating programme controls and helping reshape delivery around live-service continuity, accelerated data ingest, backlog reduction and stronger data governance."
+        },
+        {
+          "id": "archive-raido",
+          "type": "achievement",
+          "label": "Integrated delivery controls",
+          "detail": "Established and maintained integrated delivery controls, including programme plans, action tracking and a RAIDO log linked to workstreams, milestones, mitigations and residual risk."
+        },
+        {
+          "id": "archive-requirements",
+          "type": "achievement",
+          "label": "Requirements & transition",
+          "detail": "Contributed to requirements development, as-is service analysis and supplier transition planning, translating technical, operational and commercial uncertainty into clear issues, assumptions and decisions for client discussion."
+        }
+      ]
+    },
+    {
+      "id": "pa-roadmap",
+      "parentId": "pa-consultant",
+      "title": "Project Manager – Defence Technology Roadmap",
+      "org": "PA Consulting",
+      "start": "2026-09",
+      "end": null,
+      "items": [
+        {
+          "id": "roadmap-coordination",
+          "type": "achievement",
+          "label": "Multidisciplinary team",
+          "detail": "Project Manager for a Defence technology roadmap, coordinating the workplan, project controls, stakeholder engagement and technical inputs across a multidisciplinary team."
+        },
+        {
+          "id": "roadmap-evidence",
+          "type": "achievement",
+          "label": "Evidence-led roadmap",
+          "detail": "Developed an evidence-led roadmap linking emerging technologies, capability priorities, research activity, dependencies and investment choices, translating complex evidence into clear, decision-focused outputs for senior stakeholders."
+        },
+        {
+          "id": "roadmap-ai-scanning",
+          "type": "achievement",
+          "label": "AI-enabled horizon scanning",
+          "detail": "Designed and managed a governed, human-in-the-loop approach to AI-enabled horizon scanning across government, industry and academia, building an evidence register and stakeholder-ready technology visualisations to support roadmap development."
+        }
+      ]
+    },
+    {
+      "id": "army-ops",
+      "title": "Operations & Training Manager",
+      "rank": "Captain",
+      "org": "British Army – 2nd Battalion The Royal Anglian Regiment",
+      "start": "2021-01",
+      "end": "2026-09",
+      "description": "Planned and managed the delivery of complex international operations and projects that support stability, security and humanitarian relief efforts in fragile environments, whilst controlling £11.4 million worth of vehicles and equipment.",
+      "headlineStats": [
+        { "value": "£11.4m", "caption": "vehicles and equipment controlled" },
+        { "value": "600+", "caption": "cross-functional personnel in operations and training programmes" }
+      ],
+      "items": [
+        {
+          "id": "hpo",
+          "type": "responsibility",
+          "label": "Human Performance Optimisation",
+          "detail": "At the helm of supporting Human Performance Optimisation, provided the tools and education to get the best from people, helping them to achieve their goals and career potential, setting them up for success."
+        },
+        {
+          "id": "planning-team",
+          "type": "responsibility",
+          "label": "Strategic planning team",
+          "detail": "Key member of the strategic planning team coordinating complex operations and training programmes involving 600+ cross-functional personnel, whilst constantly analysing and assessing impact on the ground.",
+          "stat": { "to": 600, "unit": "+", "caption": "personnel" }
+        },
+        {
+          "id": "strategy-feedback",
+          "type": "responsibility",
+          "label": "Strategy & feedback",
+          "detail": "Devised a clear strategy and vision for the organisation, engaging employees at all levels by initiating anonymous feedback sessions to review performance and best practice, clearly defining roles and improving teamwork."
+        },
+        {
+          "id": "requirements",
+          "type": "responsibility",
+          "label": "Requirements & planning",
+          "detail": "Defined requirements and clearly communicated with the teams to assist with detailed operational planning."
+        },
+        {
+          "id": "commendation",
+          "type": "quote",
+          "label": "Commendation",
+          "detail": "Recognised as 'a sound tactician with a ruthless will to win', 'an exceptional and talented officer, at the top of his game who epitomises values-based leadership, embodying the highest standards'."
+        },
+        {
+          "id": "adventurous-training",
+          "type": "achievement",
+          "label": "Adventurous Training",
+          "detail": "Stepped into a more senior role and planned and delivered high quality Adventurous Training expeditions, increasing annual participation rates by 30%, as well as a Battlefield Tour and hiking expedition in Corsica.",
+          "stat": { "to": 30, "prefix": "+", "unit": "%", "caption": "annual participation" }
+        },
+        {
+          "id": "wales",
+          "type": "achievement",
+          "label": "Wales training programme",
+          "detail": "Coordinated and delivered a project to help 320 personnel complete a multi-activity training programme in Wales.",
+          "stat": { "to": 320, "caption": "personnel" }
+        },
+        {
+          "id": "partner-assurance",
+          "type": "achievement",
+          "label": "Partner force training",
+          "detail": "Planned and managed a project to assure the training of partner forces, working at reach in a hostile environment."
+        },
+        {
+          "id": "specialist-equipment",
+          "type": "achievement",
+          "label": "Specialist equipment training",
+          "detail": "Led the design and delivery of a training programme enabling 43 newly appointed personnel to qualify in the use of specialist equipment.",
+          "stat": { "to": 43, "caption": "personnel qualified" }
+        },
+        {
+          "id": "team-40",
+          "type": "achievement",
+          "label": "Highly skilled team",
+          "detail": "Planned and oversaw the management and training of 40+ highly-skilled personnel, offered SME advice and guidance to managers at all levels, and made strategic recommendations based on the wider picture during operations.",
+          "stat": { "to": 40, "unit": "+", "caption": "highly-skilled personnel" }
+        },
+        {
+          "id": "targeting",
+          "type": "achievement",
+          "label": "Precision targeting system",
+          "detail": "Led full lifecycle implementation of a new precision targeting system through requirements capture to training design and operational deployment. Achieved a measurable increase in system accuracy from 40% to 95% across the Battlegroup.",
+          "stat": { "from": 40, "to": 95, "unit": "%", "caption": "system accuracy" }
+        },
+        {
+          "id": "wessex-storm",
+          "type": "achievement",
+          "label": "Ex WESSEX STORM",
+          "detail": "Acted as a consultant to very senior stakeholders during a major training exercise (Ex WESSEX STORM), after which the Battlegroup was praised for its ability to synchronise operations."
+        },
+        {
+          "id": "nato",
+          "type": "achievement",
+          "label": "NATO & partner forces",
+          "detail": "Built and managed strategic relationships with senior NATO and partner force counterparts to identify scope and deliver training programmes with outcomes reported at Parliamentary level."
+        }
+      ]
+    },
+    {
+      "id": "dw-sales",
+      "title": "Sales Manager",
+      "org": "DW Fitness First",
+      "start": "2019-09",
+      "end": "2020-03",
+      "description": "Led and motivated a small team of Membership Consultants.",
+      "items": [
+        {
+          "id": "dw-targets",
+          "type": "achievement",
+          "label": "Beat monthly targets",
+          "detail": "Consistently exceeded monthly sales targets after developing and implementing effective new sales, marketing and social media strategies."
+        },
+        {
+          "id": "dw-partnerships",
+          "type": "achievement",
+          "label": "Corporate partnerships",
+          "detail": "Built strong corporate partnerships by networking with local businesses."
+        }
+      ]
+    },
+    {
+      "id": "athlete",
+      "title": "Professional Athlete – American Football",
+      "org": "",
+      "start": "2016-07",
+      "end": null,
+      "items": [
+        {
+          "id": "ntu-renegades",
+          "type": "achievement",
+          "label": "NTU Renegades",
+          "detail": "President of the NTU Renegades American Football Team."
+        },
+        {
+          "id": "international",
+          "type": "achievement",
+          "label": "International football",
+          "detail": "Played and coached at international level in Germany and Finland."
+        },
+        {
+          "id": "army-mvp",
+          "type": "achievement",
+          "label": "Inter-Services victory",
+          "detail": "Captained the Army American Football Team to Inter-Services Victory, awarded MVP."
+        },
+        {
+          "id": "gb-caps",
+          "type": "achievement",
+          "label": "Team GB",
+          "detail": "Three caps for Team GB – the third against Finland in Helsinki, October 2026.",
+          "stat": { "to": 3, "caption": "GB caps" }
+        }
+      ]
+    }
+  ],
+
+  "levels": [
+    { "id": "background", "title": "Background", "qualifications": ["ba"], "roles": ["dw-sales"] },
+    { "id": "football", "title": "American Football", "qualifications": [], "roles": ["athlete"] },
+    { "id": "military", "title": "Military", "qualifications": ["rmas"], "roles": ["army-ops"] },
+    { "id": "pa", "title": "PA Consulting", "qualifications": ["csm", "cmi-l7"], "roles": ["pa-consultant", "pa-archive", "pa-roadmap"] }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "jack-rice-cv-game",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "validate": "node scripts/validate-cv.mjs",
+    "check": "node scripts/check-cv-text.mjs",
+    "prebuild": "npm run validate && npm run check",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "phaser": "^4.2.1"
+  },
+  "devDependencies": {
+    "vite": "^8.4.0"
+  }
+}
