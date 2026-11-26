@@ -173,11 +173,21 @@
   "mil_map": "gen/mil_map.png",
   "mil_ops": "gen/mil_ops.png",
   "rain_heavy": "gen/rain_heavy.png",
-  "rain_light": "gen/rain_light.png"
+  "rain_light": "gen/rain_light.png",
+  "pa_office": "gen/pa_office.png",
+  "note_y": "gen/note_y.png",
+  "note_p": "gen/note_p.png",
+  "note_b": "gen/note_b.png",
+  "note_g": "gen/note_g.png",
+  "blocker": "gen/blocker.png",
+  "tick": "gen/tick.png",
+  "badge_csm": "gen/badge_csm.png",
+  "badge_cmi": "gen/badge_cmi.png"
  },
  "levels": {
   "background": "gen/background.json",
   "football": "gen/football.json",
-  "military": "gen/military.json"
+  "military": "gen/military.json",
+  "pa": "gen/pa.json"
  }
 }

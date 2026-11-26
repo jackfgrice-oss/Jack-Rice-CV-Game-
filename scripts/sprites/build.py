@@ -18,6 +18,7 @@ import characters as ch  # noqa: E402
 import background_level  # noqa: E402
 import football_level  # noqa: E402
 import military_level  # noqa: E402
+import pa_level  # noqa: E402
 
 OUT = ROOT / 'public' / 'assets' / 'gen'
 OUT.mkdir(parents=True, exist_ok=True)
@@ -54,7 +55,10 @@ for mode in ('day', 'dusk', 'night'):
 military_level.build(OUT)
 for name in ('mil_map', 'mil_ops', 'rain_heavy', 'rain_light'):
     manifest['images'][name] = f'gen/{name}.png'
-manifest['levels'] = {'background': 'gen/background.json', 'football': 'gen/football.json', 'military': 'gen/military.json'}
+pa_level.build(OUT)
+for name in ('pa_office', 'note_y', 'note_p', 'note_b', 'note_g', 'blocker', 'tick', 'badge_csm', 'badge_cmi'):
+    manifest['images'][name] = f'gen/{name}.png'
+manifest['levels'] = {'background': 'gen/background.json', 'football': 'gen/football.json', 'military': 'gen/military.json', 'pa': 'gen/pa.json'}
 
 (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=1))
 print(f"wrote {len(manifest['sheets'])} sheets, {len(manifest['images'])} images and background.json to {OUT.relative_to(ROOT)}")

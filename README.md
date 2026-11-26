@@ -31,10 +31,12 @@ npm run preview    # serve the production build
 
 ## Status
 
-Phases 2–4b are done: art kit, Background, Football and Military levels with final art.
+Phases 2–4 are done: art kit and all four levels with final art.
 
 - 480×270 stage with integer zoom where possible, letterboxed in the level's darkest colour. Portrait phones get a rotate prompt; the HTML cards and Debrief work in either orientation.
 - `src/scenes/BaseLevel.js` holds the shared level behaviour: collected keys and HUD bar, FactCards that pause play, checkpoint respawn with "Skip level" after two failures in a row, pause on blur, and the SummaryCard.
 - Football ("Game day") is complete: three drives from `gb-caps.caps`, route read, tackles, replayed downs and the interception return. `python3 scripts/playtest/football.py` plays it through.
 - Military ("Operations") is complete: the gate, six objectives and bonus intel in the rain, then the ops-room sorting game and the commendation card. `python3 scripts/playtest/military.py` plays it through.
-- PA is still a stub that goes straight to its SummaryCard.
+- PA ("Delivery") is complete: the sprint board with blockers and badges, epic cards and the Sprint review. `python3 scripts/playtest/pa.py` plays it through.
+
+All four levels are playable end to end. Remaining: polish (hub map art, audio, transitions) and deploy.

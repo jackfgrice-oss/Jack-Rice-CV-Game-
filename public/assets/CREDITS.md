@@ -10,6 +10,7 @@ Every asset in `public/assets/` is listed here with its source and licence.
 | `gen/bg_*.png`, `gen/token_*.png`, `gen/flag.png` | Background level scenery and pickups | Original, `scripts/sprites/background_level.py` (ported from `docs/art/source/scene_background.py`) | © Jack Rice |
 | `gen/fb_{day,dusk,night}.png` | Football field, stands and crowd in three lightings | Original, `scripts/sprites/football_level.py` (ported from `docs/art/source/football_frame.py`) | © Jack Rice |
 | `gen/mil_map.png`, `gen/mil_ops.png`, `gen/rain_*.png` | Military map, ops room and rain tiles | Original, `scripts/sprites/military_level.py` (ported from `docs/art/source/scene_military.py` and `scene_opsroom.py`) | © Jack Rice |
+| `gen/pa_office.png`, `gen/note_*.png`, `gen/blocker.png`, `gen/tick.png`, `gen/badge_*.png` | PA office, sticky notes and badges | Original, `scripts/sprites/pa_level.py` (ported from `docs/art/source/scene_pa.py`) | © Jack Rice |
 
 Fonts are bundled from npm: Press Start 2P (CodeMan38) and Pixelify Sans (Stefie Justprince), both under the SIL Open Font License 1.1.
 

@@ -57,6 +57,11 @@ export default class BaseLevel extends Phaser.Scene {
     this.build();
   }
 
+  // True for a moment after a card closes, so its dismiss key isn't read as input.
+  get justClosedCard() {
+    return this.lastCardCloseAt !== undefined && this.time.now - this.lastCardCloseAt < 200;
+  }
+
   get isPaused() {
     return this.pausedByCard || this.pausedByBlur || this.finished;
   }
@@ -114,6 +119,7 @@ export default class BaseLevel extends Phaser.Scene {
       ...props,
       onClose: () => {
         this.pausedByCard = false;
+        this.lastCardCloseAt = this.time.now; // the closing keypress reaches Phaser a frame later
         this.applyPause();
         props.onClose?.();
       },
@@ -122,11 +128,15 @@ export default class BaseLevel extends Phaser.Scene {
 
   // Marks a key as collected and shows its card. `key` is from getLevelKeys():
   // "tagline:i", "qual:id", "skill:i" or "item:id".
-  collect(key, { onClose } = {}) {
+  collect(key, { onClose, silent = false } = {}) {
     if (!this.keys.includes(key)) throw new Error(`collect: "${key}" is not a key in level "${this.levelId}"`);
     const isNew = !this.collected.has(key);
     this.collected.add(key);
     this.updateHudCount();
+    if (silent) {
+      onClose?.();
+      return isNew;
+    }
     const [kind, id] = [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)];
     const props = { onClose };
     if (kind === 'tagline') {

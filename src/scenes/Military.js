@@ -470,7 +470,7 @@ export default class Military extends BaseLevel {
 
     if (this.actionQueued || this.touch.consumeAction()) {
       this.actionQueued = false;
-      this.interact();
+      if (!this.justClosedCard) this.interact();
     }
 
     this.updateLabel();

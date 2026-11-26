@@ -12,6 +12,7 @@ python3 scripts/playtest/skeleton.py     # hub, summary cards, debrief, persiste
 python3 scripts/playtest/background.py   # level 1 bot, keyboard + touch + failure run
 python3 scripts/playtest/football.py     # level 2 bot, keyboard + touch + missed-tackle run
 python3 scripts/playtest/military.py     # level 3 bot, keyboard + touch + locked-door check
+python3 scripts/playtest/pa.py           # level 4 bot, mouse + touch + sprint-timeout run
 ```
 
 Screenshots go to `$SHOTS` (default `/tmp/playtest-shots`).
