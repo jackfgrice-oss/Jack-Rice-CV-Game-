@@ -8,8 +8,11 @@ import { el } from '../ui/dom.js';
 import { play as sfx, startRain, stopRain, onMuteChange, isMuted } from '../audio.js';
 
 // Level 3 "Operations": a ¾ top-down map of the Welsh hills in heavy rain,
-// matching docs/art/military_gameplay.png. Jack moves between objectives and
-// presses Space to interact. No combat. The Sandhurst gate unlocks `rmas`,
+// matching docs/art/military_gameplay.png. Jack starts on a lane outside the
+// training area; the rain starts once he crosses the cattle grid in the
+// boundary wall. Fingerposts along the track name places on the Brecon
+// training area (scenery from military.json). Jack moves between objectives
+// and presses Space to interact. No combat. The Sandhurst gate unlocks `rmas`,
 // then the `army-ops` role card. Six primary objectives are required; the
 // other army-ops items are bonus intel off the track. All done, Jack enters
 // the ops room for a 20-second sorting game on the screens
@@ -21,6 +24,8 @@ const GEN = `${import.meta.env.BASE_URL}assets/gen/`;
 const M = PALETTES.Military;
 const SPEED = 70;
 const INTERACT_RANGE = 30;
+const SIGN_RANGE = 34; // a fingerpost's name shows full size when Jack is this close
+const RAIN_FADE_MS = 1400;
 const OPS_SECONDS = 20;
 const TASK_EVERY_MS = 2600;
 const TASK_LIFE_MS = 4200;
@@ -82,10 +87,11 @@ export default class Military extends BaseLevel {
 
     this.gateDone = false;
     this.phase = 'map';
-    // rain ambience follows the mute toggle
-    const rain = () => (this.phase === 'map' && !isMuted() ? startRain(REDUCED_MOTION ? 0.06 : 0.12) : stopRain());
-    rain();
-    onMuteChange(rain);
+    // dry until the cattle grid; after that the rain ambience follows the mute toggle
+    this.raining = false;
+    this.onGrid = false;
+    this.rainSound = (fade = 0) => (this.phase === 'map' && this.raining && !isMuted() ? startRain(REDUCED_MOTION ? 0.06 : 0.12, fade) : stopRain());
+    onMuteChange(() => this.rainSound());
     this.events.once('shutdown', () => stopRain());
     this.hud.setRight(this.role.headlineStats.map((s) => s.value).join('  '));
     this.updateHudCount();
@@ -150,10 +156,28 @@ export default class Military extends BaseLevel {
 
   buildRain() {
     const key = REDUCED_MOTION ? 'rain_light' : 'rain_heavy';
-    this.rain = this.add.tileSprite(0, HUD_HEIGHT, STAGE.width, STAGE.height - HUD_HEIGHT, key).setOrigin(0, 0).setScrollFactor(0).setDepth(800).setAlpha(REDUCED_MOTION ? 0.5 : 0.75);
+    this.rainAlpha = REDUCED_MOTION ? 0.5 : 0.75;
+    this.rain = this.add.tileSprite(0, HUD_HEIGHT, STAGE.width, STAGE.height - HUD_HEIGHT, key).setOrigin(0, 0).setScrollFactor(0).setDepth(800).setAlpha(0).setVisible(false);
     this.ripples = this.add.graphics().setDepth(-15);
     this.rippleList = [];
     this.nextRipple = 0;
+  }
+
+  startRainfall() {
+    // Jack is over the cattle grid: the weather closes in
+    this.raining = true;
+    this.rain.setVisible(true);
+    this.tweens.add({ targets: this.rain, alpha: this.rainAlpha, duration: RAIN_FADE_MS, ease: 'Sine.easeIn' });
+    this.rainSound(RAIN_FADE_MS / 1000);
+  }
+
+  updateGrid() {
+    const g = this.L.grid;
+    const p = this.player;
+    const on = p.x > g.x && p.x < g.x + g.w && p.y > g.y && p.y - 8 < g.y + g.h;
+    if (on && !this.onGrid) sfx('grid');
+    this.onGrid = on;
+    if (!this.raining && p.x >= g.x + g.w) this.startRainfall();
   }
 
   buildLabel() {
@@ -250,6 +274,22 @@ export default class Military extends BaseLevel {
       x = hit.target.x;
       y = hit.target.y - (hit.isDoor ? 50 : hit.target.kind === 'primary' ? 50 : 30);
     }
+    // otherwise a nearby fingerpost: its name full size, in sign colours (ink on paper)
+    let sign = null;
+    if (!text) {
+      const p = this.player;
+      sign = this.L.signs.find((s) => Phaser.Math.Distance.Between(p.x, p.y - 6, s.x, s.y - 8) <= SIGN_RANGE);
+      if (sign) {
+        text = sign.text;
+        x = sign.arm.x + sign.arm.w / 2;
+        y = sign.arm.y - 2;
+      }
+    }
+    if (sign !== this.labelSign) {
+      this.labelSign = sign;
+      this.labelBox.setFillStyle(toHex(sign ? UI.paper : UI.navy));
+      this.labelText.setColor(sign ? UI.ink : UI.gold_lt);
+    }
     if (!text) {
       this.labelBox.setVisible(false);
       this.labelText.setVisible(false);
@@ -264,7 +304,7 @@ export default class Military extends BaseLevel {
   }
 
   updateRain(dt) {
-    if (!this.rain.visible) return;
+    if (!this.raining) return;
     const speed = REDUCED_MOTION ? 40 : 120;
     this.rain.tilePositionX -= speed * 0.5 * dt;
     this.rain.tilePositionY += speed * dt;
@@ -507,6 +547,7 @@ export default class Military extends BaseLevel {
     }
     this.drawJack(moving);
 
+    this.updateGrid();
     if (!this.gateDone && this.player.x > this.gate.x + this.gate.w + 10) this.passGate();
 
     if (this.actionQueued || this.touch.consumeAction()) {

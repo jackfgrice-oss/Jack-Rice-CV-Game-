@@ -97,6 +97,10 @@ const SFX = {
   flag: () => {
     [523, 659, 784, 1047].forEach((f, i) => tone({ f0: f, dur: 0.12, at: i * 0.1 }));
   },
+  grid: () => {
+    // boots over the bars of a cattle grid: a short metallic rattle
+    for (let i = 0; i < 4; i++) tone({ type: 'square', f0: 190 + (i % 2) * 40, f1: 150, dur: 0.035, vol: 0.16, at: i * 0.075 });
+  },
   whistle: () => tone({ type: 'sine', f0: 1800, f1: 1750, dur: 0.35, vol: 0.3 }),
   tackle: () => noise({ dur: 0.18, vol: 0.5, lowpass: 400 }),
   whiff: () => noise({ dur: 0.08, vol: 0.15, lowpass: 2000 }),
@@ -124,8 +128,9 @@ export function play(name) {
   if (fn) fn();
 }
 
-// Rain ambience: filtered noise loop, used by the Military level.
-export function startRain(level = 0.12) {
+// Rain ambience: filtered noise loop, used by the Military level. `fade` is
+// seconds to ramp up from silence.
+export function startRain(level = 0.12, fade = 0) {
   const c = ensure();
   if (!c || muted || rainNode) return;
   const len = c.sampleRate * 2;
@@ -140,7 +145,12 @@ export function startRain(level = 0.12) {
   f.frequency.value = 900;
   f.Q.value = 0.4;
   const g = c.createGain();
-  g.gain.value = level;
+  if (fade > 0) {
+    g.gain.setValueAtTime(0, c.currentTime);
+    g.gain.linearRampToValueAtTime(level, c.currentTime + fade);
+  } else {
+    g.gain.value = level;
+  }
   src.connect(f).connect(g).connect(master);
   src.start();
   rainNode = { src, g };

@@ -1,7 +1,8 @@
 """Plays the Military level like a player and checks the CLAUDE.md rules.
 
-Keyboard at 1280x720 and touch at 640x360. The bot walks the track through
-the wall gaps, interacts at every objective and intel crate, enters the ops
+Keyboard at 1280x720 and touch at 640x360. The bot starts on the lane,
+checks it stays dry until Jack crosses the cattle grid and rains after,
+reads a fingerpost's label, walks the track through the wall gaps, interacts at every objective and intel crate, enters the ops
 room, sorts the tasks, and expects the commendation card and a full summary.
 """
 import json
@@ -19,6 +20,7 @@ problems = []
 
 JS = """() => { const s = window.__game.scene.getScene('Military'); if (!s || !s.player) return null;
   return { phase: s.phase, x: s.player.x, y: s.player.y, gate: s.gateDone,
+    raining: s.raining, rainVis: s.rain.visible, rainAlpha: s.rain.alpha, grid: s.L.grid, signs: s.L.signs.map(g => g.text),
     objectives: s.objectives.map(o => ({ key: o.key, x: o.x, y: o.y, done: o.done, kind: o.kind })),
     door: { x: s.door.x, y: s.door.y }, label: s.labelText.visible ? s.labelText.text : null,
     task: s.task ? { tray: s.task.tray, word: s.task.word } : null, sorted: s.sorted || 0, wrong: s.wrong || 0,
@@ -104,13 +106,17 @@ def walk_to(page, ctl, tx, ty, timeout=25, stop=10):
         if abs(x - tx) <= stop and abs(y - ty) <= stop: ctl.release(); return st
         # go through wall gaps when the target is on the other side
         gx, gy = tx, ty
-        # the gap between the two horizontal walls (x 564-600) leads to the pocket above them
-        pocket = lambda px, py: py < 140 and 500 <= px <= 704
-        if pocket(x, y) != pocket(tx, ty):
-            inside = pocket(x, y)
-            if abs(x - 582) > 6: gx, gy = 582, (118 if inside else 150)
-            else: gx, gy = 582, (150 if inside else 118)
-        for wx, wy in GAPS:
+        # the gap between the two horizontal walls (x 564-600) leads to the pocket above
+        # them; 'band' is the wall line itself (y 126-145), where Jack must stay in the gap
+        zone = lambda px, py: 'out' if not (500 <= px <= 704) or py > 145 else ('in' if py < 126 else 'band')
+        here, there = zone(x, y), zone(tx, ty)
+        via_pocket = here != there
+        if via_pocket:
+            exit_y = 150 if there == 'out' else 118
+            if here == 'band': gx, gy = 582, exit_y
+            elif abs(x - 582) > 6: gx, gy = 582, (118 if here == 'in' else 150)
+            else: gx, gy = 582, exit_y
+        for wx, wy in ([] if via_pocket else GAPS):
             if (x < wx - 6 < tx) or (tx < wx + 6 < x):
                 side = 1 if x < wx else -1
                 # line up with the gap first, then step through it
@@ -154,8 +160,22 @@ def run_full(p, name, viewport, touch):
     goto_military(page)
     page.screenshot(path=f"{SHOTS}/mil-{name}-0-start.png")
     cards = []
+    # along the lane: dry until the cattle grid, raining once across it
+    st = page.evaluate(JS)
+    if st['raining'] or st['rainVis'] or st['rainAlpha'] > 0: problems.append(f"{name}: raining at the start")
+    ctl.steer(1, 0); page.wait_for_timeout(450)
+    st = page.evaluate(JS)
+    if st['x'] >= st['grid']['x']: problems.append(f"{name}: reached the grid too soon to test (x={st['x']:.0f})")
+    if st['raining'] or st['rainAlpha'] > 0: problems.append(f"{name}: raining before the cattle grid (x={st['x']:.0f})")
+    t0 = time.time()
+    while time.time() - t0 < 2 and page.evaluate(JS)['x'] < st['grid']['x'] + st['grid']['w']: page.wait_for_timeout(30)
+    st = page.evaluate(JS)
+    print(f"  {name}: crossed the grid at x={st['x']:.0f}, raining={st['raining']}")
+    if not st['raining']: problems.append(f"{name}: no rain after crossing the cattle grid")
     # through the gate: qualification card then role card
-    ctl.steer(1, 0); page.wait_for_timeout(1400); ctl.release()
+    page.wait_for_timeout(1700); ctl.release()
+    if page.evaluate(JS)['rainAlpha'] < 0.4: problems.append(f"{name}: rain did not fade in")
+    page.screenshot(path=f"{SHOTS}/mil-{name}-0-rain.png")
     for _ in range(2):
         page.wait_for_timeout(200); st = page.evaluate(JS)
         if st['overlay']: cards.append(st['title']); ctl.dismiss(); page.wait_for_timeout(300)
@@ -221,11 +241,40 @@ def run_full(p, name, viewport, touch):
     b.close()
 
 
+def run_signs(p):
+    # Every fingerpost shows its name full size, in sign colours, when Jack is close
+    b, page, errs = launch(p, {"width": 1280, "height": 720}, False)
+    ctl = Keys(page); goto_military(page)
+    want = ['DIXIES CORNER', 'FARM 7', 'X-RANGE HILL', 'THE TRAVELATOR']
+    st = page.evaluate(JS)
+    if st['signs'] != want: problems.append(f"signs: expected {want}, got {st['signs']}")
+    if st['label']: problems.append(f"signs: a label shows at the start ({st['label']!r})")
+    ctl.steer(1, 0); page.wait_for_timeout(2600); ctl.release()
+    for _ in range(2):
+        page.wait_for_timeout(200)
+        if page.evaluate(JS)['overlay']: ctl.dismiss(); page.wait_for_timeout(300)
+    signs = page.evaluate("() => window.__game.scene.getScene('Military').L.signs")
+    # waypoints along the track, so the one-axis-at-a-time bot clears tents and walls
+    route = {'DIXIES CORNER': [(452, 186)], 'FARM 7': [(656, 122)], 'X-RANGE HILL': [(806, 108)],
+             'THE TRAVELATOR': [(840, 160), (1060, 190), (1112, 200)]}
+    for sg in signs:
+        for (wx, wy) in route[sg['text']]: walk_to(page, ctl, wx, wy, timeout=30, stop=5)
+        page.wait_for_timeout(120)
+        st = page.evaluate(JS)
+        colour = page.evaluate("() => window.__game.scene.getScene('Military').labelText.style.color")
+        print(f"  sign {sg['text']!r}: Jack at ({st['x']:.0f},{st['y']:.0f}) label={st['label']!r} colour={colour}")
+        if st['label'] != sg['text']: problems.append(f"signs: no label at {sg['text']!r} (got {st['label']!r})")
+        elif colour.lower() != '#16141c': problems.append(f"signs: {sg['text']!r} label not in sign colours ({colour})")
+        if sg['text'] == 'DIXIES CORNER': page.screenshot(path=f"{SHOTS}/mil-sign.png")
+    for e in errs: problems.append(f"signs: {e}")
+    b.close()
+
+
 def run_gate_check(p):
     # The ops door refuses until every primary objective is done
     b, page, errs = launch(p, {"width": 1280, "height": 720}, False)
     ctl = Keys(page); goto_military(page)
-    ctl.steer(1, 0); page.wait_for_timeout(1400); ctl.release()
+    ctl.steer(1, 0); page.wait_for_timeout(2600); ctl.release()
     for _ in range(2):
         page.wait_for_timeout(200)
         if page.evaluate(JS)['overlay']: ctl.dismiss(); page.wait_for_timeout(300)
@@ -242,6 +291,7 @@ def run_gate_check(p):
 with sync_playwright() as p:
     run_full(p, "kb", {"width": 1280, "height": 720}, False)
     run_full(p, "touch", {"width": 640, "height": 360}, True)
+    run_signs(p)
     run_gate_check(p)
 
 print("\nPROBLEMS:" if problems else "\nALL CHECKS PASSED")

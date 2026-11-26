@@ -3,7 +3,10 @@
 A port of docs/art/source/scene_military.py and scene_opsroom.py: the Welsh
 hills in the rain across a 1200px strip (hills and mist along the top, fields
 with dry-stone walls, a mud track, sheep, sandbagged positions, tents, the
-Sandhurst gate on the left and the ops bunker on the right), the ops-room
+Sandhurst gate on the left and the ops bunker on the right), a lane in from
+the left edge that becomes the track at a cattle grid in the boundary wall
+(the rain starts once Jack crosses it), four small fingerposts named after
+places on the Brecon training area, the ops-room
 backdrop, two rain tiles (heavy and light) and military.json with every
 position the scene needs. Objectives are referenced by cv.json item id only.
 """
@@ -13,7 +16,7 @@ import random
 
 from PIL import Image
 
-from px import Canvas, LEVELS, UI, JACK, C
+from px import Canvas, LEVELS, UI, JACK, C, tiny_text, tiny_width
 
 M = LEVELS['Military']
 H = 270
@@ -31,12 +34,25 @@ PRIMARY = [
     dict(id='nato', kind='tent', x=1000, y=124),
 ]
 INTEL = [dict(x=150, y=100), dict(x=260, y=224), dict(x=520, y=226), dict(x=582, y=98), dict(x=930, y=100), dict(x=1080, y=226)]
-TRACK = [(40, 182), (180, 204), (300, 164), (420, 196), (560, 142), (700, 206), (840, 152), (980, 204), (1100, 172), (1160, 140)]
+TRACK = [(0, 178), (40, 182), (180, 204), (300, 164), (420, 196), (560, 142), (700, 206), (840, 152), (980, 204), (1100, 172), (1160, 140)]
 WALLS = [  # segments [(x0,y0),(x1,y1)]; collision rects are derived
     [(380, 72), (380, 150)], [(380, 212), (380, 251)],
     [(780, 72), (780, 170)], [(780, 206), (780, 251)],
     [(500, 128), (560, 130)], [(600, 132), (700, 134)],
-    [(0, 140), (120, 150)], [(1030, 112), (1110, 118)],
+    [(0, 140), (106, 147)], [(1030, 112), (1110, 118)],
+    # boundary of the training area, with the cattle grid in the gap
+    [(110, 72), (110, 176)], [(110, 208), (110, 251)],
+]
+# Cattle grid across the lane where it meets the boundary wall. Crossing it
+# starts the rain (Military.js). x0..x1 straddles the wall at x 110-113.
+GRID = dict(x=104, y=181, w=16, h=26)
+# Fingerposts (post foot x, y; arm points +1 right or -1 left). Scenery only:
+# place names on the Brecon training area, no claims about Jack.
+SIGNS = [
+    dict(text='DIXIES CORNER', x=452, y=176, dir=-1),
+    dict(text='FARM 7', x=650, y=118, dir=1),
+    dict(text='X-RANGE HILL', x=800, y=104, dir=1),
+    dict(text='THE TRAVELATOR', x=1112, y=192, dir=1),
 ]
 PUDDLES = [(130, 214, 9), (285, 178, 7), (392, 132, 6), (60, 200, 6), (640, 172, 8), (900, 226, 7), (1050, 196, 6)]
 GATE = dict(x=200, y=140, w=12, h=110)  # pillars above and below the track; Jack walks between them
@@ -82,6 +98,26 @@ def draw_map():
     for (x0, y0), (x1, y1) in zip(TRACK, TRACK[1:]):
         for t in (0.3, 0.7):
             cv.R(int(x0 + (x1 - x0) * t) - 1, int(y0 + (y1 - y0) * t) - 1, int(x0 + (x1 - x0) * t) + 1, int(y0 + (y1 - y0) * t), '#4e3826')
+    # outside the boundary the track is a tarmac lane: redraw it up to the grid
+    gx0, gx1 = GRID['x'], GRID['x'] + GRID['w'] - 1
+    (ax, ay), (bx, by) = TRACK[1], TRACK[2]
+    lane = [TRACK[0], TRACK[1], (gx0 + 2, ay + (by - ay) * (gx0 + 2 - ax) / (bx - ax))]
+    for a, b in zip(lane, lane[1:]):
+        cv.line([*a, *b], UI['shadow'], 13)
+    for a, b in zip(lane, lane[1:]):
+        cv.line([*a, *b], M['slate_dk'], 9)
+    for x in range(2, gx0, 5):
+        cy = int(round(lane[0][1] + (x / 40) * 4 if x < 40 else ay + (by - ay) * (x - ax) / (bx - ax)))
+        cv.P(x, cy + rnd.choice((-2, 0, 2)), M['slate'])
+    # cattle grid: concrete frame, dark pit, steel bars across the direction of travel
+    gy0, gy1 = GRID['y'], GRID['y'] + GRID['h'] - 1
+    cv.R(gx0 - 1, gy0 - 1, gx1 + 1, gy1 + 1, UI['ink'])
+    cv.R(gx0, gy0, gx1, gy1, '#a9a69b')
+    cv.R(gx0, gy0, gx1, gy0, '#c3c0b4')
+    cv.R(gx0 + 1, gy0 + 2, gx1 - 1, gy1 - 2, UI['ink'])
+    for x in range(gx0 + 1, gx1, 2):
+        cv.R(x, gy0 + 2, x, gy1 - 2, UI['mid'])
+        cv.P(x, gy0 + 2, '#c3c0b4')
     for (x, y, w) in PUDDLES:
         cv.ellipse([x - w, y - w // 2, x + w, y + w // 2], M['slate']); cv.ellipse([x - w + 2, y - w // 2 + 1, x + w - 3, y + w // 2 - 2], '#8a989e')
 
@@ -107,9 +143,9 @@ def draw_map():
         hx = x + 8 if face_right else x - 2
         cv.R(hx, y + 1, hx + 2, y + 3, '#2a2a2e'); cv.R(x + 1, y + 6, x + 1, y + 7, '#2a2a2e'); cv.R(x + 6, y + 6, x + 6, y + 7, '#2a2a2e')
 
-    for (x, y, f) in [(40, 96, True), (62, 104, False), (96, 90, True), (250, 232, False), (318, 226, True), (470, 210, False), (610, 90, True), (640, 236, False), (820, 232, True), (960, 94, False), (1100, 230, True), (1130, 236, False)]:
+    for (x, y, f) in [(40, 96, True), (134, 112, False), (238, 94, True), (250, 232, False), (318, 226, True), (470, 210, False), (610, 90, True), (640, 236, False), (820, 232, True), (960, 94, False), (1100, 230, True), (1130, 236, False)]:
         sheep(x, y, f)
-    for (x, y) in [(20, 128), (110, 128), (200, 118), (456, 160), (260, 242), (600, 240), (760, 100), (900, 240), (1060, 120), (1180, 230)]:
+    for (x, y) in [(20, 128), (94, 128), (200, 118), (488, 152), (260, 242), (600, 240), (760, 100), (900, 240), (1060, 120), (1180, 230)]:
         cv.ellipse([x - 6, y - 4, x + 6, y + 4], '#2f5a2e'); cv.ellipse([x - 5, y - 4, x + 3, y + 1], M['grass_dk']); cv.P(x - 1, y - 2, '#e0c040'); cv.P(x + 2, y, '#e0c040')
 
     # objectives
@@ -152,6 +188,30 @@ def draw_map():
         cv.P(g['x'] + g['w'] // 2, y, '#6a6a6a')
     cv.R(g['x'] + 3, g['y'] + 8, g['x'] + g['w'] - 4, g['y'] + 14, UI['gold'])
 
+    # fingerposts: wooden post, paper arm with an arrow tip, tiny ink lettering
+    signs = []
+    for sg in SIGNS:
+        px_, py_ = sg['x'], sg['y']
+        top = py_ - 18
+        cv.ellipse([px_ - 4, py_ - 2, px_ + 3, py_ + 1], M['grass_dk'])
+        cv.R(px_ - 2, top, px_ + 1, py_, UI['ink']); cv.R(px_ - 1, top + 1, px_, py_ - 1, '#8a6a4a'); cv.R(px_ - 1, top + 1, px_ - 1, py_ - 1, '#a8865e')
+        tw = tiny_width(sg['text']); aw = tw + 6; ah = 9; ay0 = top + 1
+        if sg['dir'] > 0:
+            ax0 = px_ + 2; ax1 = ax0 + aw - 1; tip = range(1, 5); tx = ax0 + 3
+        else:
+            ax1 = px_ - 3; ax0 = ax1 - aw + 1; tip = range(-1, -5, -1); tx = ax0 + 3
+        cv.R(ax0, ay0, ax1, ay0 + ah - 1, UI['ink']); cv.R(ax0 + 1, ay0 + 1, ax1 - 1, ay0 + ah - 2, UI['paper'])
+        edge = ax1 if sg['dir'] > 0 else ax0
+        for k in tip:
+            d = abs(k)
+            cv.R(edge + k, ay0 + d, edge + k, ay0 + ah - 1 - d, UI['ink'])
+            if d < 4:
+                cv.R(edge + k - (1 if k > 0 else -1), ay0 + d, edge + k - (1 if k > 0 else -1), ay0 + ah - 1 - d, UI['paper'])
+        cv.R(ax0 + 1, ay0 + ah - 2, ax1 - 1, ay0 + ah - 2, '#d9d2bf')  # shade under the lettering
+        tiny_text(cv, tx, ay0 + 2, sg['text'], UI['ink'])
+        x_lo = min(ax0, edge + min(tip)); x_hi = max(ax1, edge + max(tip))
+        signs.append(dict(text=sg['text'], x=px_, y=py_, arm=dict(x=x_lo, y=ay0, w=x_hi - x_lo + 1, h=ah)))
+
     # ops room bunker (finale) on the right
     b = BUNKER
     cv.R(b['x'], b['y'], b['x'] + b['w'], b['y'] + b['h'], UI['ink']); cv.R(b['x'] + 1, b['y'] + 1, b['x'] + b['w'] - 1, b['y'] + b['h'] - 2, '#6e7a80'); cv.R(b['x'] + 1, b['y'] + 1, b['x'] + b['w'] - 1, b['y'] + 5, '#8a989e')
@@ -166,7 +226,7 @@ def draw_map():
     # overcast tint, baked in
     cv.img = Image.blend(cv.img, Image.new('RGBA', cv.img.size, C('#4a5868') + (255,)), 0.16)
     cv.refresh()
-    return cv, dict(solids=solids, soldiers=soldiers, door=door, opsSign=dict(x=dx - 11, y=b['y'] + 4))
+    return cv, dict(solids=solids, soldiers=soldiers, door=door, signs=signs, opsSign=dict(x=dx - 11, y=b['y'] + 4))
 
 
 def draw_ops():
@@ -255,7 +315,9 @@ def build(out_dir):
     layout = dict(
         width=WORLD_W, height=H,
         walk=dict(top=WALK_TOP, bottom=WALK_BOTTOM, left=8, right=WORLD_W - 8),
-        start=dict(x=150, y=196),
+        start=dict(x=58, y=189),
+        grid=GRID,
+        signs=info['signs'],
         gate=dict(x=GATE['x'], y=GATE['y'], w=GATE['w'], h=GATE['h']),
         primary=PRIMARY,
         intel=INTEL,
