@@ -21,7 +21,7 @@ try {
 const { errors, warnings } = validateCv(cv, LEVEL_DESIGN, { kitCodes: Object.keys(KITS) });
 
 if (cv.meta?.cvPdf && !existsSync(join(root, 'public', cv.meta.cvPdf))) {
-  warnings.push(`public CV PDF not found at public/${cv.meta.cvPdf} (the Debrief download link will be marked unavailable)`);
+  warnings.push(`public CV PDF not found at public/${cv.meta.cvPdf} (the Debrief hides the download link until it is added)`);
 }
 
 for (const w of warnings) console.warn(`⚠ ${w}`);

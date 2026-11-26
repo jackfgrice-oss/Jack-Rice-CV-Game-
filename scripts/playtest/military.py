@@ -117,10 +117,11 @@ def walk_to(page, ctl, tx, ty, timeout=25, stop=10):
             elif abs(x - 582) > 6: gx, gy = 582, (118 if here == 'in' else 150)
             else: gx, gy = 582, exit_y
         for wx, wy in ([] if via_pocket else GAPS):
-            if (x < wx - 6 < tx) or (tx < wx + 6 < x):
+            # the wall is x wx..wx+4; Jack's box is 10px wide, so he is west of it at x < wx
+            if (x < wx < tx) or (tx < wx + 4 < x):
                 side = 1 if x < wx else -1
-                # line up with the gap first, then step through it
-                if abs(y - wy) > 6 and abs(x - wx) > 14: gx, gy = wx - 14 * side, wy
+                # back off from the wall and line up with the gap, then step through it
+                if abs(y - wy) > 6: gx, gy = wx - 14 * side, wy
                 else: gx, gy = wx + 14 * side, wy
                 break
         dx = 0 if abs(gx - x) < 3 else (1 if gx > x else -1)
