@@ -159,7 +159,8 @@ a:focus-visible,
 }
 
 #skip-level[hidden],
-#skip[hidden] {
+#skip[hidden],
+#ctrl[hidden] {
   display: none;
 }
 
@@ -223,6 +224,9 @@ body.touch .pxbtn {
   align-items: center;
   justify-content: center;
   padding: 12px;
+  /* keep cards clear of the Skip/sound group (measured in stage.js) */
+  padding-top: max(12px, var(--ui-reserve-top, 0px));
+  padding-bottom: max(12px, var(--ui-reserve-bottom, 0px));
   background: rgba(20, 30, 64, 0.55);
   animation: fade-in 120ms steps(3);
 }
@@ -781,5 +785,218 @@ body.touch .pxbtn {
   .dpad-four .touch-btn {
     width: 44px;
     height: 44px;
+  }
+}
+
+/* How-to-play cards */
+.howto {
+  margin: 12px 0 0;
+  padding-left: 22px;
+}
+
+.howto li {
+  margin: 0 0 8px;
+}
+
+.howto li::marker {
+  font: 700 16px/1 var(--font-body);
+  color: var(--ui-navy);
+}
+
+.howto kbd,
+.howto .key {
+  font: 700 16px/1 var(--font-body);
+  padding: 2px 5px;
+  border: 2px solid var(--ui-ink);
+  background: var(--ui-white);
+  white-space: nowrap;
+}
+
+.howto img {
+  height: 21px;
+  vertical-align: middle;
+  image-rendering: pixelated;
+}
+
+.howto-legend {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 4px 0 6px;
+}
+
+.howto-legend div {
+  padding: 6px 8px;
+  border: 2px solid var(--ui-ink);
+  background: var(--ui-white);
+}
+
+.howto-legend strong {
+  display: block;
+  font: 700 16px/1.3 var(--font-body);
+  letter-spacing: 0.04em;
+  color: var(--ui-navy);
+}
+
+@media (max-width: 520px) {
+  .howto-legend {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Floating joystick (touch devices): the left half of the screen below the
+   HUD is the touch zone; the stick rests in the bottom-left corner and jumps
+   to wherever the thumb lands. */
+.stick-zone {
+  position: fixed;
+  left: 0;
+  top: calc(var(--stage-y) + 18px * var(--zoom));
+  bottom: 0;
+  width: 50vw;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stick-home {
+  position: absolute;
+  left: max(14px, env(safe-area-inset-left));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  width: 112px;
+  height: 112px;
+}
+
+.stick-base {
+  position: fixed;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 2px solid var(--ui-ink);
+  box-shadow: inset 0 0 0 2px var(--ui-gold);
+  background: rgba(29, 43, 90, 0.45);
+  transform: translate(-50%, -50%);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.stick-base.active {
+  opacity: 1;
+  background: rgba(29, 43, 90, 0.6);
+}
+
+.stick-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--ui-ink);
+  background: var(--ui-gold);
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.2);
+  transform: translate(-50%, -50%);
+}
+
+.stick-label {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  transform: translateX(-50%);
+  font: 400 8px/1 var(--font-head);
+  color: var(--ui-paper);
+  text-shadow: 1px 1px 0 var(--ui-ink);
+}
+
+.stick-base.active .stick-label {
+  visibility: hidden;
+}
+
+.touch-stick .touch-action {
+  position: relative;
+  margin-left: auto; /* the stick zone is fixed-position, so this is the row's only item */
+}
+
+@media (max-height: 340px) {
+  .stick-home,
+  .stick-base {
+    width: 96px;
+    height: 96px;
+  }
+
+  .stick-knob {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+/* Compact How-to cards: the whole card fits a landscape phone */
+.card-howto .card-body-fact {
+  padding: 10px 16px 2px;
+}
+
+.card-howto .howto {
+  margin-top: 0;
+}
+
+.card-howto .howto li {
+  margin-bottom: 4px;
+  line-height: 1.35;
+}
+
+.card-howto .howto-legend {
+  margin: 4px 0 2px;
+  gap: 6px;
+}
+
+.card-howto .howto-legend div {
+  padding: 3px 6px;
+  line-height: 1.25;
+}
+
+.card-howto .card-footer-fact .continue-hint {
+  padding: 6px 0;
+}
+
+/* More to scroll: a soft fade at the bottom of the card body */
+.card-body.more {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+}
+
+/* Short landscape screens: thinner card chrome so How-to cards fit */
+@media (max-height: 400px) {
+  .overlay {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .card-title {
+    padding: 4px 10px;
+  }
+
+  .card-inner {
+    margin: 3px;
+  }
+
+  .card-howto .card-body-fact {
+    padding: 6px 12px 0;
+  }
+
+  .card-howto .card-footer-fact {
+    padding: 0 12px 4px;
+  }
+
+  .card-howto .card-footer-fact .continue-hint {
+    padding: 4px 0;
+  }
+
+  .card-howto .howto li {
+    margin-bottom: 2px;
+  }
+
+  .card-howto .howto-legend div {
+    padding: 2px 6px;
   }
 }

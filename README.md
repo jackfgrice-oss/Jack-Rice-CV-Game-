@@ -24,6 +24,8 @@ npm run preview    # serve the production build
 - `src/config.js` holds the palette, timings and level design (cv.json ids only).
 - `src/data/validate.js` is shared by the prebuild check and the Boot scene.
 - Text-heavy UI (SummaryCard, Debrief, Skip to CV) is HTML layered over the canvas, so it stays selectable and at full size on phones.
+- Touch controls (`src/ui/TouchControls.js`): a d-pad, or a floating analogue joystick that appears under the thumb anywhere in the left half of the screen. Football uses the joystick by default; the STICK / D-PAD button beside the sound toggle switches, and the choice is remembered.
+- The ops-room sorting game and the PA sprint open with a How-to-play card (`BaseLevel.showHowTo`, drawn by FactCard); their timers start when it closes.
 - `src/audio.js` synthesises every sound effect with WebAudio (no audio files). Sound is off until the player turns it on; the choice is remembered.
 - `src/vendor/phaser-slim.js` is a trimmed Phaser build with only the systems and game objects the scenes use (`import Phaser from 'phaser'` resolves to it via `vite.config.js`). If a scene needs a game object that isn't listed there, add its class and factory to that file.
 

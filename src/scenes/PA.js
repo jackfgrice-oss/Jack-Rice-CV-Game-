@@ -5,6 +5,7 @@ import { getRole, getSkills, getLevel, getQualification } from '../data/cv.js';
 import { setHint } from '../ui/SkipButton.js';
 import { roleMetaLine } from '../ui/cvBlocks.js';
 import { play as sfx } from '../audio.js';
+import { el } from '../ui/dom.js';
 
 // Level 4 "Delivery": the bright office and whiteboard Scrum board from
 // docs/art/pa_gameplay.png. The skills arrive in To Do as sticky notes; the
@@ -82,7 +83,28 @@ export default class PA extends BaseLevel {
     this.nextArrival = ARRIVE_EVERY_MS;
     this.layoutTickets(false);
     this.updateHudCount();
-    setHint(IS_TOUCH ? 'TAP OR DRAG A NOTE' : 'ARROWS + SPACE · DRAG TO MOVE');
+    this.updateTimer();
+    setHint(IS_TOUCH ? null : 'ARROWS + SPACE · DRAG TO MOVE');
+    // The sprint clock only runs while no card is open, so it starts when this closes
+    this.showHowTo({ title: 'Sprint board', steps: this.howToSteps() });
+  }
+
+  // Game text only. Badges and the blocker are shown as their own images, with
+  // alt text read from cv.json, so no qualification is named in code.
+  howToSteps() {
+    const img = (name, alt) => el('img', { src: `${GEN}${name}.png`, alt });
+    const key = (k) => el('span', { class: 'key' }, k);
+    const csm = getQualification(this.powerUps.clearBlocker).title;
+    const cmi = getQualification(this.powerUps.pauseTimer).title;
+    return [
+      `Move every skill from To Do to Done in ${SPRINT_SECONDS} seconds.`,
+      IS_TOUCH
+        ? 'Tap a note to move it on, or drag it to Done.'
+        : [key('↑ ↓ ← →'), ' pick a note, ', key('SPACE'), ' moves it on (or drag it).'],
+      [img('blocker', 'Blocker'), ' Blocked: wait a few seconds.'],
+      [img('badge_csm', csm), ' clears a blocker. ', img('badge_cmi', cmi), ` pauses the clock ${TIMER_PAUSE_MS / 1000}s. `, IS_TOUCH ? 'Tap a badge.' : ['Click a badge or ', key('ENTER'), '.']],
+      'Finish a project to open its card. If time runs out, what is done still counts.',
+    ];
   }
 
   // ---- board ----

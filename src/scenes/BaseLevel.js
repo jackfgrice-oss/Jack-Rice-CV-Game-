@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { UI, STAGE, LEVEL_DESIGN, REDUCED_MOTION, FONT_HEAD } from '../config.js';
+import { UI, STAGE, LEVEL_DESIGN, REDUCED_MOTION, FONT_HEAD, IS_TOUCH } from '../config.js';
 import { getDesign, getLevel, getLevelKeys, getItem, getQualification, getRole, getMeta, getSkills } from '../data/cv.js';
 import { completeLevel } from '../data/progress.js';
 import { setSkipMode, setHint, setSkipLevel, setStageUiPlacement } from '../ui/SkipButton.js';
@@ -118,7 +118,7 @@ export default class BaseLevel extends Phaser.Scene {
     this.pausedByCard = true;
     this.applyPause();
     sfx('card');
-    return openFactCard({
+    this.activeCard = openFactCard({
       scene: this,
       ...props,
       onClose: () => {
@@ -126,8 +126,21 @@ export default class BaseLevel extends Phaser.Scene {
         this.lastCardCloseAt = this.time.now; // the closing keypress reaches Phaser a frame later
         this.applyPause();
         sfx('close');
+        this.activeCard = null;
         props.onClose?.();
       },
+    });
+    return this.activeCard;
+  }
+
+  // A How-to-play card before a mini-game. Play waits until it is closed.
+  showHowTo({ title, steps, extra, onClose }) {
+    return this.openCard({
+      eyebrow: `How to play · ${title}`,
+      steps,
+      extra,
+      continueText: IS_TOUCH ? 'Tap to start' : 'Space / tap to start',
+      onClose,
     });
   }
 
@@ -205,6 +218,12 @@ export default class BaseLevel extends Phaser.Scene {
   finish() {
     if (this.finished) return;
     this.finished = true;
+    // A card still open (e.g. Skip level during instructions) closes quietly
+    if (this.activeCard) {
+      this.activeCard.discard();
+      this.activeCard = null;
+      this.pausedByCard = false;
+    }
     this.applyPause();
     setSkipLevel(null);
     setHint(null);

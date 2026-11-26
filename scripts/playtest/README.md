@@ -10,9 +10,9 @@ pip install playwright && playwright install chromium
 npm run build && npx vite preview --port 4173 &
 python3 scripts/playtest/skeleton.py     # hub, summary cards, debrief, persistence
 python3 scripts/playtest/background.py   # level 1 bot, keyboard + touch + failure run
-python3 scripts/playtest/football.py     # level 2 bot, keyboard + touch + missed-tackle run
-python3 scripts/playtest/military.py     # level 3 bot, keyboard + touch + locked-door check
-python3 scripts/playtest/pa.py           # level 4 bot, mouse + touch + sprint-timeout run
+python3 scripts/playtest/football.py     # level 2 bot, keyboard + joystick + d-pad + missed-tackle run
+python3 scripts/playtest/military.py     # level 3 bot, keyboard + touch + locked-door + How-to check
+python3 scripts/playtest/pa.py           # level 4 bot, mouse + touch + sprint-timeout + How-to check
 ```
 
 Screenshots go to `$SHOTS` (default `/tmp/playtest-shots`).

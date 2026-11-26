@@ -27,9 +27,11 @@ export function initSkipButton(g) {
   });
 }
 
-// 'skip' | 'back' | 'hidden'
+// 'skip' | 'back' | 'hidden'. Every scene calls this on entry, which also
+// hides the controls toggle until a scene that offers one shows it.
 export function setSkipMode(next) {
   mode = next;
+  setControlToggle(null);
   const b = $('skip');
   b.hidden = next === 'hidden';
   b.textContent = next === 'back' ? 'BACK TO MAP' : 'SKIP TO CV';
@@ -39,6 +41,23 @@ export function setSkipMode(next) {
 // target (the ops-room trays) move the Skip/sound group under the HUD.
 export function setStageUiPlacement(where) {
   document.body.classList.toggle('ui-top', where === 'top');
+}
+
+// The movement-controls toggle (touch devices, Football only for now).
+// label: the control in use ('STICK' or 'D-PAD'); null hides the button.
+export function setControlToggle(label, onClick, ariaLabel) {
+  const b = $('ctrl');
+  b.hidden = !label;
+  if (!label) {
+    b.onclick = null;
+    return;
+  }
+  b.textContent = label;
+  b.setAttribute('aria-label', ariaLabel || label);
+  b.onclick = () => {
+    b.blur();
+    onClick();
+  };
 }
 
 export function setHint(text) {

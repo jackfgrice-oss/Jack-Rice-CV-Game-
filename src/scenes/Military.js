@@ -4,6 +4,7 @@ import { STAGE, HUD_HEIGHT, UI, PALETTES, IS_TOUCH, REDUCED_MOTION, FONT_HEAD, t
 import { getItem, getRole, getQualification } from '../data/cv.js';
 import { createTouchControls } from '../ui/TouchControls.js';
 import { setHint, setStageUiPlacement } from '../ui/SkipButton.js';
+import { el } from '../ui/dom.js';
 import { play as sfx, startRain, stopRain, onMuteChange, isMuted } from '../audio.js';
 
 // Level 3 "Operations": a ¾ top-down map of the Welsh hills in heavy rain,
@@ -293,7 +294,7 @@ export default class Military extends BaseLevel {
   // ---- ops room ----
 
   enterOps() {
-    this.phase = 'ops';
+    this.phase = 'ops-intro'; // the sorting game waits for the How-to card
     setStageUiPlacement('top'); // the trays sit along the bottom edge
     stopRain();
     sfx('door');
@@ -341,14 +342,40 @@ export default class Military extends BaseLevel {
 
     this.hud.setLeft(`${this.index + 1} OPS ROOM`);
     this.hud.setCenter('SORT THE TASKS');
+    this.hud.setRight(`TIME 0:${OPS_SECONDS}`);
     this.sorted = 0;
     this.wrong = 0;
+    this.task = null;
+    this.showHowTo({ title: 'Ops room', steps: this.opsSteps(), onClose: () => this.startOps() });
+  }
+
+  // Game text only: how the sorting game works, and which words go where.
+  opsSteps() {
+    const how = IS_TOUCH
+      ? 'Drag it to a tray, or tap the tray.'
+      : ['Drag it to a tray, or use ', el('span', { class: 'key' }, '← →'), ' and ', el('span', { class: 'key' }, 'SPACE'), '.'];
+    return [
+      ['Sort each task into the right tray:', this.opsLegend()],
+      how,
+      `${OPS_SECONDS} seconds. A wrong tray costs nothing.`,
+    ];
+  }
+
+  opsLegend() {
+    return el(
+      'div',
+      { class: 'howto-legend' },
+      TRAYS.map((tray) => el('div', {}, el('strong', {}, tray), TASKS[tray].map((w) => w.toLowerCase()).join(', '))),
+    );
+  }
+
+  startOps() {
+    this.phase = 'ops';
     this.opsStart = this.time.now;
     this.opsEnd = this.opsStart + OPS_SECONDS * 1000;
     this.nextTask = this.opsStart + 600;
-    this.task = null;
-    setHint(IS_TOUCH ? 'DRAG TO A TRAY' : '← → TRAY · SPACE = DROP');
-    this.showOpsBanner('SORT THE TASKS');
+    setHint(IS_TOUCH ? null : '← → TRAY · SPACE = DROP');
+    this.showOpsBanner('GO');
   }
 
   showOpsBanner(msg) {

@@ -87,6 +87,33 @@ class Touch:
     def release(s): s.steer(0, 0)
 
 
+class StickTouch:
+    """Drives the floating joystick with real touch events (CDP), and the
+    action button with pointer events, like a thumb on each side."""
+    def __init__(s, page):
+        s.page = page; s.cdp = page.context.new_cdp_session(page); s.cur = None; s.home = None
+    def _home(s):
+        if s.home is None:
+            s.home = s.page.evaluate("() => { const r = document.querySelector('.stick-home').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, document.querySelector('.stick-base').offsetWidth * 0.36]; }")
+        return s.home
+    def steer(s, dx, dy):
+        want = (dx, dy) if (dx or dy) else None
+        if want == s.cur: return
+        hx, hy, R = s._home()
+        if want is None:
+            s.cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); s.cur = None; return
+        n = (dx * dx + dy * dy) ** 0.5
+        x, y = hx + dx / n * R * 1.1, hy + dy / n * R * 1.1
+        if s.cur is None:
+            s.cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": hx, "y": hy, "id": 1}]})
+        s.cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x, "y": y, "id": 1}]})
+        s.cur = want
+    def action(s):
+        s.page.evaluate("() => { const b = document.querySelector('.touch-action'); for (const t of ['pointerdown', 'pointerup']) b.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 7, pointerType: 'touch' })); }")
+    def dismiss(s): s.page.touchscreen.tap(320, 40)
+    def release(s): s.steer(0, 0)
+
+
 def play(page, ctl, name, miss_first=0, shots=True):
     t0 = time.time(); cards = []; seen = set(); last_action = 0; missed = 0; banners = []
     while time.time() - t0 < 240:
@@ -136,10 +163,23 @@ def play(page, ctl, name, miss_first=0, shots=True):
     return dict(elapsed=round(time.time() - t0, 1), cards=cards, collected=sorted(st['collected']) if st else None, caps=st['caps'] if st else None, fails=st['fails'] if st else None, score=st['score'] if st else None)
 
 
-def run_full(p, name, viewport, touch):
+def run_full(p, name, viewport, touch, controls=None):
     b, page, errs = launch(p, viewport, touch)
-    ctl = Touch(page) if touch else Keys(page)
     goto_football(page)
+    if touch:
+        label = page.inner_text("#ctrl")
+        if label != "STICK": problems.append(f"{name}: touch default should be the joystick, toggle says {label!r}")
+        if controls == "dpad":
+            page.click("#ctrl"); page.wait_for_timeout(300)
+            if page.locator(".dir-left").count() != 1 or page.inner_text("#ctrl") != "D-PAD":
+                problems.append(f"{name}: toggle did not switch to the d-pad")
+            saved = page.evaluate("() => localStorage.getItem('jrcv:controls:v1')")
+            if saved != "dpad": problems.append(f"{name}: d-pad choice not saved ({saved})")
+        elif page.locator(".stick-zone").count() != 1:
+            problems.append(f"{name}: joystick not shown")
+    else:
+        if not page.locator("#ctrl").is_hidden(): problems.append(f"{name}: controls toggle shown on a non-touch device")
+    ctl = (StickTouch(page) if controls == "stick" else Touch(page)) if touch else Keys(page)
     page.wait_for_timeout(500); page.screenshot(path=f"{SHOTS}/fb-{name}-0-start.png")
     res = play(page, ctl, name)
     print(f"  {name}: {res}")
@@ -182,7 +222,8 @@ def run_miss(p):
 
 with sync_playwright() as p:
     run_full(p, "kb", {"width": 1280, "height": 720}, False)
-    run_full(p, "touch", {"width": 640, "height": 360}, True)
+    run_full(p, "stick", {"width": 640, "height": 360}, True, controls="stick")
+    run_full(p, "dpad", {"width": 640, "height": 360}, True, controls="dpad")
     run_miss(p)
 
 print("\nPROBLEMS:" if problems else "\nALL CHECKS PASSED")

@@ -183,6 +183,7 @@
   "tick": "gen/tick.png",
   "badge_csm": "gen/badge_csm.png",
   "badge_cmi": "gen/badge_cmi.png",
+  "icon_star": "gen/icon_star.png",
   "hub_map": "gen/hub_map.png"
  },
  "levels": {

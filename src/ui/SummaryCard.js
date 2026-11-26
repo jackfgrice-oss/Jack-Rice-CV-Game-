@@ -6,7 +6,7 @@ import { getLevelContent, getLevelKeys } from '../data/cv.js';
 import { LEVEL_DESIGN } from '../config.js';
 import { section, chipList, qualificationEntry, itemCard, headlineStats, roleMetaLine } from './cvBlocks.js';
 
-const HELMET = `${import.meta.env.BASE_URL}assets/brand/helmet_32.png`;
+const STAR = `${import.meta.env.BASE_URL}assets/gen/icon_star.png`;
 
 export function openSummaryCard({ scene, levelId, collected = new Set(), continueLabel = 'Continue', onContinue }) {
   const c = getLevelContent(levelId);
@@ -47,7 +47,7 @@ export function openSummaryCard({ scene, levelId, collected = new Set(), continu
     el(
       'div',
       { class: 'card' },
-      el('div', { class: 'card-title' }, el('img', { src: HELMET, alt: '' }), el('span', {}, `Level ${number} complete · ${c.design.name}`)),
+      el('div', { class: 'card-title' }, el('img', { src: STAR, alt: '' }), el('span', {}, `Level ${number} complete · ${c.design.name}`)),
       el(
         'div',
         { class: 'card-inner' },

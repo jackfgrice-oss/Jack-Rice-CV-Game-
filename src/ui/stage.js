@@ -59,6 +59,22 @@ function updateRotatePrompt(w, h) {
   }
 }
 
+// Overlays (cards) keep clear of the Skip/sound group: reserve the band it
+// occupies at the top or bottom, but only if it reaches into the card column.
+export function updateOverlayReserve() {
+  const group = document.querySelector('.stage-left');
+  const style = document.documentElement.style;
+  style.removeProperty('--ui-reserve-top');
+  style.removeProperty('--ui-reserve-bottom');
+  if (!group) return;
+  const r = group.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  const colLeft = (window.innerWidth - Math.min(window.innerWidth - 24, 720)) / 2;
+  if (r.right <= colLeft) return;
+  if (r.top + r.height / 2 < window.innerHeight / 2) style.setProperty('--ui-reserve-top', `${Math.ceil(r.bottom + 6)}px`);
+  else style.setProperty('--ui-reserve-bottom', `${Math.ceil(window.innerHeight - r.top + 6)}px`);
+}
+
 export function setLetterbox(cssColour) {
   document.documentElement.style.setProperty('--letterbox', cssColour);
 }
@@ -68,5 +84,9 @@ export function initStage(g) {
   window.addEventListener('resize', fitStage);
   window.addEventListener('orientationchange', () => setTimeout(fitStage, 50));
   if (IS_TOUCH) document.body.classList.add('touch');
+  // Re-measure whenever a card opens or the layout changes
+  new MutationObserver(() => updateOverlayReserve()).observe(uiRoot(), { childList: true });
+  new MutationObserver(() => updateOverlayReserve()).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('resize', updateOverlayReserve);
   fitStage();
 }

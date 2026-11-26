@@ -2,8 +2,8 @@ import Phaser from 'phaser';
 import BaseLevel from './BaseLevel.js';
 import { STAGE, UI, KITS, PALETTES, IS_TOUCH, FONT_HEAD, toHex } from '../config.js';
 import { getItem } from '../data/cv.js';
-import { createTouchControls } from '../ui/TouchControls.js';
-import { setHint } from '../ui/SkipButton.js';
+import { createTouchControls, createJoystick } from '../ui/TouchControls.js';
+import { setHint, setControlToggle } from '../ui/SkipButton.js';
 import { play as sfx } from '../audio.js';
 
 // Level 2 "Game day": the angled top-down field from docs/art/football_gameplay.png.
@@ -30,6 +30,22 @@ const BANNER_MS = 1300;
 const RETURN_SPEED = 95;
 const START_YARD = 30;
 const DOWNS = 3;
+
+const CONTROLS_KEY = 'jrcv:controls:v1';
+const readControlsChoice = () => {
+  try {
+    return window.localStorage.getItem(CONTROLS_KEY) === 'dpad' ? 'dpad' : 'stick';
+  } catch {
+    return 'stick';
+  }
+};
+const saveControlsChoice = (kind) => {
+  try {
+    window.localStorage.setItem(CONTROLS_KEY, kind);
+  } catch {
+    // storage unavailable: the choice lasts for this visit
+  }
+};
 
 const FLAGS = {
   // 10x6 pixel flags: rows of colour indexes into `p`
@@ -90,12 +106,33 @@ export default class Football extends BaseLevel {
     };
     this.input.keyboard.on('keydown', this.onKeyDown);
     this.events.once('shutdown', () => this.input.keyboard?.off('keydown', this.onKeyDown));
-    this.touch = createTouchControls(this, { directions: ['left', 'right', 'up', 'down'], action: true, actionLabel: 'Tackle' });
+    this.setControls(readControlsChoice());
 
     this.score = { gb: 0, opp: 0 };
     this.capsWon = 0;
     this.players = [];
     this.startDrive(0);
+  }
+
+  // Touch devices choose between the floating joystick (default) and the d-pad;
+  // the toggle beside the sound button switches, and the choice is remembered.
+  setControls(kind) {
+    this.touch?.destroy?.();
+    this.controls = kind;
+    this.touch =
+      kind === 'stick'
+        ? createJoystick(this, { actionLabel: 'Tackle' })
+        : createTouchControls(this, { directions: ['left', 'right', 'up', 'down'], action: true, actionLabel: 'Tackle' });
+    if (!IS_TOUCH) return;
+    const next = kind === 'stick' ? 'dpad' : 'stick';
+    setControlToggle(
+      kind === 'stick' ? 'STICK' : 'D-PAD',
+      () => {
+        saveControlsChoice(next);
+        this.setControls(next);
+      },
+      kind === 'stick' ? 'Controls: joystick. Switch to d-pad' : 'Controls: d-pad. Switch to joystick',
+    );
   }
 
   buildAnimations() {
@@ -520,14 +557,27 @@ export default class Football extends BaseLevel {
 
     // Jack's movement (not during the return, which is automatic)
     if ((this.phase === 'read' || this.phase === 'play') && time >= this.stunUntil) {
-      let dx = (this.cursors.left.isDown || this.wasd.left.isDown || this.touch.state.left ? -1 : 0) + (this.cursors.right.isDown || this.wasd.right.isDown || this.touch.state.right ? 1 : 0);
-      let dy = (this.cursors.up.isDown || this.wasd.up.isDown || this.touch.state.up ? -1 : 0) + (this.cursors.down.isDown || this.wasd.down.isDown || this.touch.state.down ? 1 : 0);
-      const moving = dx !== 0 || dy !== 0;
+      const dx = (this.cursors.left.isDown || this.wasd.left.isDown || this.touch.state.left ? -1 : 0) + (this.cursors.right.isDown || this.wasd.right.isDown || this.touch.state.right ? 1 : 0);
+      const dy = (this.cursors.up.isDown || this.wasd.up.isDown || this.touch.state.up ? -1 : 0) + (this.cursors.down.isDown || this.wasd.down.isDown || this.touch.state.down ? 1 : 0);
+      // Keys and d-pad: full speed in 8 directions. Joystick: any direction,
+      // speed in proportion to how far the stick is pushed.
+      let mx = 0;
+      let my = 0;
+      const n = Math.hypot(dx, dy);
+      if (n) {
+        mx = dx / n;
+        my = dy / n;
+      }
+      const v = this.touch.vector?.();
+      if (v && (v.x || v.y)) {
+        mx = v.x;
+        my = v.y;
+      }
+      const moving = mx !== 0 || my !== 0;
       if (moving) {
-        const n = Math.hypot(dx, dy);
-        j.x += (dx / n) * JACK_SPEED * dt;
-        j.y += (dy / n) * JACK_SPEED * dt;
-        if (dx !== 0) j.flip = dx < 0;
+        j.x += mx * JACK_SPEED * dt;
+        j.y += my * JACK_SPEED * dt;
+        if (Math.abs(mx) > 0.15) j.flip = mx < 0;
       }
       j.x = Phaser.Math.Clamp(j.x, this.L.endZone + 6, this.L.width - this.L.endZone - 6);
       j.y = Phaser.Math.Clamp(j.y, this.L.fieldTop + 16, this.L.fieldBottom - 2);

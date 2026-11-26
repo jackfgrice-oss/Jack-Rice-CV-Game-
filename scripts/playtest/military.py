@@ -180,7 +180,15 @@ def run_full(p, name, viewport, touch):
     walk_to(page, ctl, st['door']['x'], st['door']['y'] + 12, stop=8)
     ctl.action(); page.wait_for_timeout(600)
     st = page.evaluate(JS)
-    if st['phase'] != 'ops': problems.append(f"{name}: did not enter the ops room (phase {st['phase']}, label {st['label']!r})")
+    # How-to card first; the timer must not start until it is closed
+    page.wait_for_timeout(400); st = page.evaluate(JS)
+    eyebrow = page.evaluate("() => (document.querySelector('.card-title span') || {}).textContent || null")
+    if st['phase'] != 'ops-intro' or not (eyebrow or '').startswith('How to play'): problems.append(f"{name}: no ops-room How-to card (phase {st['phase']}, card {eyebrow!r})")
+    page.screenshot(path=f"{SHOTS}/mil-{name}-2-howto.png")
+    page.wait_for_timeout(1500)
+    if page.evaluate(JS)['task']: problems.append(f"{name}: tasks arrived while the How-to card was open")
+    ctl.dismiss(); page.wait_for_timeout(300)
+    if page.evaluate(JS)['phase'] != 'ops': problems.append(f"{name}: sorting game did not start after the How-to card")
     page.wait_for_timeout(1200); page.screenshot(path=f"{SHOTS}/mil-{name}-2-ops.png")
     cur = 1; t0 = time.time(); sorted_words = 0
     while time.time() - t0 < 30:

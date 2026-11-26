@@ -96,9 +96,19 @@ def play(page, touch, name):
     return dict(elapsed=round(time.time() - t0, 1), cards=cards, collected=sorted(st['collected']) if st else None, taps=taps, dragged=dragged)
 
 
+def check_howto(page, touch, name):
+    page.wait_for_timeout(300); st = page.evaluate(JS)
+    if not (st['eyebrow'] or '').startswith('How to play'): problems.append(f"{name}: no How-to card at the start ({st['eyebrow']!r})")
+    page.screenshot(path=f"{SHOTS}/pa-{name}-0-howto.png")
+    page.wait_for_timeout(1500)
+    if page.evaluate(JS)['elapsed'] > 0: problems.append(f"{name}: sprint clock ran while the How-to card was open")
+    dismiss(page, touch); page.wait_for_timeout(300)
+
+
 def run_full(p, name, viewport, touch):
     b, page, errs = launch(p, viewport, touch)
     goto_pa(page)
+    check_howto(page, touch, name)
     res = play(page, touch, name)
     print(f"  {name}: {res['elapsed']}s, taps={res['taps']}, drag={res['dragged']}, collected={len(res['collected'])}")
     print(f"  {name}: cards={[c[1] for c in res['cards']]}")
@@ -126,6 +136,7 @@ def run_timeout(p):
     # Doing nothing: the sprint runs out, the review still comes, and nothing is lost that was done
     b, page, errs = launch(p, {"width": 1280, "height": 720}, False)
     goto_pa(page)
+    check_howto(page, False, "timeout")
     page.keyboard.press("Space"); page.wait_for_timeout(200); page.keyboard.press("Space"); page.wait_for_timeout(200)
     t0 = time.time(); review = False; badges = 0
     while time.time() - t0 < 90:
