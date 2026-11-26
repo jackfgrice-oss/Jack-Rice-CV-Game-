@@ -3,7 +3,7 @@ import { UI, STAGE, LEVEL_DESIGN, REDUCED_MOTION, FONT_HEAD, IS_TOUCH } from '..
 import { getDesign, getLevel, getLevelKeys, getItem, getQualification, getRole, getMeta, getSkills } from '../data/cv.js';
 import { completeLevel } from '../data/progress.js';
 import { setSkipMode, setHint, setSkipLevel, setStageUiPlacement } from '../ui/SkipButton.js';
-import { setLetterbox } from '../ui/stage.js';
+import { setLetterbox, isAsleep } from '../ui/stage.js';
 import { openSummaryCard } from '../ui/SummaryCard.js';
 import { openFactCard } from '../ui/FactCard.js';
 import { HudBar } from '../ui/HudBar.js';
@@ -49,7 +49,8 @@ export default class BaseLevel extends Phaser.Scene {
     this.updateHudCount();
 
     this.onBlur = () => this.setBlurPaused(true);
-    this.onFocus = () => this.setBlurPaused(false);
+    // Regaining window focus does not resume play while the rotate prompt is up
+    this.onFocus = () => !isAsleep() && this.setBlurPaused(false);
     this.game.events.on(Phaser.Core.Events.BLUR, this.onBlur);
     this.game.events.on(Phaser.Core.Events.FOCUS, this.onFocus);
     this.events.once('shutdown', () => {
@@ -58,6 +59,8 @@ export default class BaseLevel extends Phaser.Scene {
     });
 
     this.build();
+    // Started while the phone is held upright: wait for it to turn
+    if (isAsleep()) this.setBlurPaused(true);
   }
 
   // True for a moment after a card closes, so its dismiss key isn't read as input.
@@ -115,6 +118,8 @@ export default class BaseLevel extends Phaser.Scene {
 
   // ---- cards ----
   openCard(props) {
+    // A delayed card (banner, sprint review) can fire after Skip level ended the level
+    if (this.finished) return null;
     this.pausedByCard = true;
     this.applyPause();
     sfx('card');
@@ -148,6 +153,7 @@ export default class BaseLevel extends Phaser.Scene {
   // "tagline:i", "qual:id", "skill:i" or "item:id".
   collect(key, { onClose, silent = false } = {}) {
     if (!this.keys.includes(key)) throw new Error(`collect: "${key}" is not a key in level "${this.levelId}"`);
+    if (this.finished) return false; // the summary is already showing
     const isNew = !this.collected.has(key);
     this.collected.add(key);
     this.updateHudCount();

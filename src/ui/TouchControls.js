@@ -67,6 +67,7 @@ export function createTouchControls(scene, { directions = ['left', 'right'], act
     },
     destroy() {
       if (!root) return;
+      window.removeEventListener('resize', updateClearance);
       root.remove();
       root = null;
       updateClearance();
@@ -146,6 +147,7 @@ export function createJoystick(scene, { actionLabel = 'Action' } = {}) {
     },
     destroy() {
       if (!root) return;
+      window.removeEventListener('resize', onResize);
       root.remove();
       root = null;
       setClearance(null);

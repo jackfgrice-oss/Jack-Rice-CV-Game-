@@ -13,10 +13,32 @@ npm run build      # runs validate + check, then builds to dist/
 npm run preview    # serve the production build
 ```
 
+## Deploy (GitHub Pages)
+
+`.github/workflows/deploy.yml` builds and publishes the site on every push to `main` (or from the Actions tab: *Deploy to GitHub Pages* > *Run workflow*).
+
+One-time setup:
+
+1. Create a GitHub repo (public, for free Pages hosting) and push this folder to it:
+   ```bash
+   git remote add origin https://github.com/<user>/jack-rice-cv-game.git
+   git push -u origin main
+   ```
+2. In the repo: **Settings > Pages > Build and deployment > Source: GitHub Actions**.
+3. Re-run the workflow if the first push ran before step 2. The site appears at `https://<user>.github.io/jack-rice-cv-game/`.
+
+The workflow reads the site's path from GitHub, so a renamed repo or a custom domain needs no code change (locally, `vite.config.js` falls back to `/jack-rice-cv-game/`). A build fails, and the live site keeps its last good version, if `content/cv.json` has errors or CV text has crept into `src/`. It also refuses to publish anything from `docs/art/references/`, which `.gitignore` already keeps out of git.
+
+**CV PDF:** put the public PDF at `public/assets/Jack_Rice_CV_public.pdf` (the path in `cv.json` > `meta.cvPdf`). The Debrief shows its download link only when the file is there, so it goes live with the next push.
+
 ## Useful URL flags
 
 - `?reset` clears saved progress.
-- `?debug` exposes `window.__game` for automated testing.
+- `?debug` exposes `window.__game` (and `window.__audio`) for automated testing.
+
+## Play-test bots
+
+Python 3 + Playwright, against `npm run preview` (port 4173): `scripts/playtest/skeleton.py` (hub, skip, debrief), one bot per level (`background.py`, `football.py`, `military.py`, `pa.py`), and `edge.py` for replays, focus and rotation, reduced motion, blocked storage, resizing and the Hub's tap handling.
 
 ## Where things live
 
@@ -40,11 +62,11 @@ Phases 2–4 are done: art kit and all four levels with final art.
 - 480×270 stage with integer zoom where possible, letterboxed in the level's darkest colour. Portrait phones get a rotate prompt; the HTML cards and Debrief work in either orientation.
 - `src/scenes/BaseLevel.js` holds the shared level behaviour: collected keys and HUD bar, FactCards that pause play, checkpoint respawn with "Skip level" after two failures in a row, pause on blur, and the SummaryCard.
 - Football ("Game day") is complete: three drives from `gb-caps.caps`, route read, tackles, replayed downs and the interception return. `python3 scripts/playtest/football.py` plays it through.
-- Military ("Operations") is complete: the gate, six objectives and bonus intel in the rain, then the ops-room sorting game and the commendation card. `python3 scripts/playtest/military.py` plays it through.
+- Military ("Operations") is complete: a lane to a cattle grid (the rain starts once Jack crosses it), the gate, six objectives and bonus intel, fingerposts named after places on the Brecon training area, then the ops-room sorting game and the commendation card. `python3 scripts/playtest/military.py` plays it through.
 - PA ("Delivery") is complete: the sprint board with blockers and badges, epic cards and the Sprint review. `python3 scripts/playtest/pa.py` plays it through.
 
 All four levels are playable end to end, with final art, sound and phone controls.
 
 Load (Chrome "Slow 4G" profile, first visit): loading screen at 0.6 s, map ready at 2.8 s, 317 KB downloaded; each level then fetches about 17 KB of its own art.
 
-Remaining: deploy (GitHub Action to Pages) and the public CV PDF.
+Deploy is set up (see above). Remaining: the public CV PDF.

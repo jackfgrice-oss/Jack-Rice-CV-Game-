@@ -41,13 +41,8 @@ export default class Debrief extends Phaser.Scene {
       { class: 'contact' },
       el('li', {}, el('a', { href: `mailto:${meta.contact.email}` }, meta.contact.email)),
       el('li', {}, el('a', { href: meta.contact.linkedin, target: '_blank', rel: 'noopener noreferrer' }, 'LinkedIn')),
-      el(
-        'li',
-        {},
-        PDF_AVAILABLE
-          ? el('a', { href: pdfHref, download: true }, 'Download CV (PDF)')
-          : el('span', { class: 'unavailable' }, 'CV PDF not available yet'),
-      ),
+      // The download link appears once the public PDF is in public/ (see vite.config.js)
+      PDF_AVAILABLE ? el('li', {}, el('a', { href: pdfHref, download: true }, 'Download CV (PDF)')) : null,
     );
 
     const roleBlock = (role, depth = 0) => {

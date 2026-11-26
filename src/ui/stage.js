@@ -75,6 +75,9 @@ export function updateOverlayReserve() {
   else style.setProperty('--ui-reserve-bottom', `${Math.ceil(window.innerHeight - r.top + 6)}px`);
 }
 
+// True while the portrait-phone prompt is up (gameplay paused).
+export const isAsleep = () => sleeping;
+
 export function setLetterbox(cssColour) {
   document.documentElement.style.setProperty('--letterbox', cssColour);
 }

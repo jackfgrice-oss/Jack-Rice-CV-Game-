@@ -21,10 +21,18 @@ const phaserFlags = {
   },
 };
 
+// '/x' or 'x/' -> '/x/'; empty -> '/'. Falls back to the repo name.
+function basePath(raw) {
+  if (raw === undefined) return '/jack-rice-cv-game/';
+  const trimmed = raw.replace(/^\/+|\/+$/g, '');
+  return trimmed ? `/${trimmed}/` : '/';
+}
+
 export default defineConfig({
   plugins: [phaserFlags],
-  // GitHub Pages serves the site from /<repo-name>/.
-  base: '/jack-rice-cv-game/',
+  // GitHub Pages serves the site from /<repo-name>/. The deploy workflow passes
+  // the real path in BASE_PATH (it differs for a custom domain or a renamed repo).
+  base: basePath(process.env.BASE_PATH),
   resolve: {
     // Phaser's optional WebGL debugger: never shipped, resolve it to an empty module
     //   (the alias list below handles the rest)

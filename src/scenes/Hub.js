@@ -79,8 +79,9 @@ export default class Hub extends Phaser.Scene {
       .setShadow(1, 1, UI.navy_dk, 0, false, true);
 
     this.footerDefault = IS_TOUCH ? 'TAP A PIN' : '← → CHOOSE · SPACE = PLAY';
-    setHint(this.footerDefault);
+    setHint(this.footerDefault, { touch: true });
     this.messageTimer = null;
+    this.leaving = false;
 
     this.input.keyboard.on('keydown', this.onKey, this);
     this.events.once('shutdown', () => {
@@ -222,12 +223,14 @@ export default class Hub extends Phaser.Scene {
   }
 
   activate(i) {
+    if (this.leaving) return; // a second tap or key during the fade-out
     const node = this.nodes[i];
     if (!node.unlocked) {
       const prev = this.nodes[i - 1];
       this.flash(`FINISH ${prev.level.title} FIRST`);
       return;
     }
+    this.leaving = true;
     sfx('start');
     if (REDUCED_MOTION) {
       this.scene.start(node.design.scene);
@@ -240,8 +243,8 @@ export default class Hub extends Phaser.Scene {
 
   flash(message) {
     this.messageTimer?.remove();
-    setHint(message);
-    this.messageTimer = this.time.delayedCall(2500, () => setHint(this.footerDefault));
+    setHint(message, { touch: true });
+    this.messageTimer = this.time.delayedCall(2500, () => setHint(this.footerDefault, { touch: true }));
   }
 
   onKey(event) {

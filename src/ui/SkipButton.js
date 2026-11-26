@@ -60,10 +60,13 @@ export function setControlToggle(label, onClick, ariaLabel) {
   };
 }
 
-export function setHint(text) {
+// The hint is hidden on touch devices (the on-screen controls replace it),
+// unless `touch` is set: the Hub uses it for "tap a pin" and locked-pin messages.
+export function setHint(text, { touch = false } = {}) {
   const h = $('hint');
   h.textContent = text || '';
   h.hidden = !text;
+  h.classList.toggle('touch-ok', Boolean(text) && touch);
 }
 
 export function setSkipLevel(onClick) {

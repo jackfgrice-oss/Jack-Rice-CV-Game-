@@ -170,7 +170,7 @@ a:focus-visible,
 
 /* Touch devices: the hint hides (the on-screen buttons replace it) and the
    button group clears the d-pad. */
-body.touch #hint {
+body.touch #hint:not(.touch-ok) {
   display: none;
 }
 
@@ -190,6 +190,12 @@ body.touch.has-dpad .stage-left {
 body.touch .pxbtn {
   min-height: 44px;
   min-width: 44px;
+}
+
+/* The hint is a status line, not a tap target: no 44px minimum */
+body.touch .pxbtn-hint {
+  min-height: 0;
+  min-width: 0;
 }
 
 #game,
@@ -565,14 +571,9 @@ body.touch .pxbtn {
   gap: 8px 20px;
 }
 
-.contact a,
-.contact .unavailable {
+.contact a {
   display: inline-block;
   padding: 6px 0;
-}
-
-.unavailable {
-  color: var(--ui-mid);
 }
 
 .cv-section {

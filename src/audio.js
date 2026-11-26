@@ -40,7 +40,14 @@ export function setMuted(m) {
   listeners.forEach((fn) => fn(m));
 }
 
-export const onMuteChange = (fn) => listeners.add(fn);
+// Returns an unsubscribe function: scenes must call it on shutdown, or a
+// listener from a level you left can restart its ambience elsewhere.
+export function onMuteChange(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+export const isRaining = () => rainNode !== null;
 
 // One short tone. type: oscillator type; f0->f1 glide over `dur` seconds.
 function tone({ type = 'square', f0 = 440, f1 = f0, dur = 0.08, vol = 0.5, at = 0 }) {

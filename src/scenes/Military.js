@@ -91,8 +91,11 @@ export default class Military extends BaseLevel {
     this.raining = false;
     this.onGrid = false;
     this.rainSound = (fade = 0) => (this.phase === 'map' && this.raining && !isMuted() ? startRain(REDUCED_MOTION ? 0.06 : 0.12, fade) : stopRain());
-    onMuteChange(() => this.rainSound());
-    this.events.once('shutdown', () => stopRain());
+    const offMute = onMuteChange(() => this.rainSound());
+    this.events.once('shutdown', () => {
+      offMute();
+      stopRain();
+    });
     this.hud.setRight(this.role.headlineStats.map((s) => s.value).join('  '));
     this.updateHudCount();
     setHint(IS_TOUCH ? null : 'SPACE = INTERACT');
@@ -181,6 +184,7 @@ export default class Military extends BaseLevel {
   }
 
   buildLabel() {
+    this.labelSign = null;
     // Navy label with the objective's cv.json label, shown when in range
     this.labelBox = this.add.rectangle(0, 0, 10, 13, toHex(UI.navy)).setStrokeStyle(1, toHex(UI.ink)).setOrigin(0.5, 1).setDepth(700).setVisible(false);
     this.labelText = this.add.text(0, 0, '', { fontFamily: FONT_HEAD, fontSize: '8px', color: UI.gold_lt, resolution: 1 }).setOrigin(0.5, 1).setDepth(701).setVisible(false);
