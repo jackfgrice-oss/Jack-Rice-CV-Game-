@@ -1,3 +1,5 @@
+import { isMuted, setMuted, onMuteChange, play } from '../audio.js';
+
 // The HTML buttons pinned to the stage: "Skip to CV" (bottom-left, always
 // visible), "Skip level" beside it when offered, and the control hint
 // (bottom-right; hidden on touch devices, where the on-screen buttons replace it).
@@ -10,6 +12,19 @@ const $ = (id) => document.getElementById(id);
 export function initSkipButton(g) {
   game = g;
   $('skip').addEventListener('click', onClick);
+  const mute = $('mute');
+  const render = (m) => {
+    mute.textContent = m ? '♪ OFF' : '♪ ON';
+    mute.setAttribute('aria-pressed', String(!m));
+    mute.setAttribute('aria-label', m ? 'Sound off' : 'Sound on');
+  };
+  render(isMuted());
+  onMuteChange(render);
+  mute.addEventListener('click', () => {
+    mute.blur();
+    setMuted(!isMuted());
+    if (!isMuted()) play('select');
+  });
 }
 
 // 'skip' | 'back' | 'hidden'
@@ -18,6 +33,12 @@ export function setSkipMode(next) {
   const b = $('skip');
   b.hidden = next === 'hidden';
   b.textContent = next === 'back' ? 'BACK TO MAP' : 'SKIP TO CV';
+}
+
+// 'bottom' (default) or 'top': scenes whose bottom-left corner holds a tap
+// target (the ops-room trays) move the Skip/sound group under the HUD.
+export function setStageUiPlacement(where) {
+  document.body.classList.toggle('ui-top', where === 'top');
 }
 
 export function setHint(text) {

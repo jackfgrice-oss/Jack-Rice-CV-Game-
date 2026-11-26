@@ -136,32 +136,65 @@ a:focus-visible,
   bottom: calc(2px * var(--zoom));
 }
 
-#skip {
+/* Skip to CV and the sound toggle share a row in the bottom-left corner;
+   "Skip level" appears above them. On touch, the d-pad pushes the group up
+   by its own measured height (--dpad-clear, set by TouchControls). */
+.stage-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
   left: calc(4px * var(--zoom));
+  pointer-events: none;
 }
 
-#skip-level {
-  left: calc(4px * var(--zoom));
-  bottom: calc(22px * var(--zoom));
+.stage-left > *,
+.stage-row > * {
+  pointer-events: auto;
+}
+
+.stage-row {
+  display: flex;
+  gap: 6px;
+}
+
+#skip-level[hidden],
+#skip[hidden] {
+  display: none;
 }
 
 #hint {
   right: calc(4px * var(--zoom));
 }
 
-/* Touch devices: the d-pad takes the bottom corners, so the hint hides and
-   Skip to CV moves up above the d-pad. */
+/* Touch devices: the hint hides (the on-screen buttons replace it) and the
+   button group clears the d-pad. */
 body.touch #hint {
   display: none;
 }
 
-/* above the tallest (four-way) d-pad, clear of the card title bar */
-body.touch #skip {
-  bottom: 216px;
+/* With a d-pad on screen, the group sits along the bottom edge between the
+   d-pad and the action button, where every level has road, field edge or
+   letterbox rather than play area. TouchControls sets the two variables. */
+body.ui-top .stage-left {
+  bottom: auto;
+  top: calc(20px * var(--zoom));
 }
 
-body.touch #skip-level {
-  bottom: 260px;
+body.touch.has-dpad .stage-left {
+  left: calc(var(--dpad-right) - var(--stage-x));
+  bottom: calc(var(--dpad-bottom) - var(--stage-y));
+}
+
+body.touch .pxbtn {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+#game,
+.touch-btn,
+.pxbtn {
+  -webkit-touch-callout: none;
 }
 
 .btn {
@@ -644,7 +677,7 @@ body.touch #skip-level {
   height: 60px;
   border: 2px solid var(--ui-ink);
   box-shadow: inset 0 0 0 2px var(--ui-gold);
-  background: rgba(29, 43, 90, 0.85);
+  background: rgba(29, 43, 90, 0.7);
   color: var(--ui-paper);
   font: 700 22px/1 var(--font-head);
   touch-action: none;
@@ -707,5 +740,46 @@ body.touch #skip-level {
   .card-footer {
     padding-left: 12px;
     padding-right: 12px;
+  }
+}
+
+/* Short phone screens: smaller controls so the stage stays visible */
+@media (max-height: 420px) {
+  .touch-btn {
+    width: 52px;
+    height: 52px;
+    font-size: 18px;
+  }
+
+  .dpad-two {
+    grid-template-columns: 52px 52px;
+  }
+
+  .dpad-four {
+    grid-template-columns: repeat(3, 52px);
+    grid-template-rows: repeat(3, 52px);
+    gap: 6px;
+  }
+
+  .touch-action {
+    width: 64px;
+    height: 64px;
+  }
+
+
+
+}
+
+
+@media (max-height: 340px) {
+  .dpad-four {
+    grid-template-columns: repeat(3, 44px);
+    grid-template-rows: repeat(3, 44px);
+    gap: 4px;
+  }
+
+  .dpad-four .touch-btn {
+    width: 44px;
+    height: 44px;
   }
 }

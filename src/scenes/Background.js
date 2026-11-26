@@ -4,6 +4,7 @@ import { STAGE, UI, IS_TOUCH, REDUCED_MOTION, FONT_HEAD, toHex } from '../config
 import { getProfile } from '../data/cv.js';
 import { createTouchControls } from '../ui/TouchControls.js';
 import { setHint } from '../ui/SkipButton.js';
+import { play as sfx } from '../audio.js';
 
 // Level 1 "Pre-season": a sunny side-scroller from a red-brick campus, past a
 // gym, to the London skyline. Matches docs/art/background_gameplay.png.
@@ -196,12 +197,14 @@ export default class Background extends BaseLevel {
     if (this.doorUsed) return;
     this.doorUsed = true;
     this.doorMarker.destroy();
+    sfx('door');
     this.showRoleCard(this.layout.door.role, { eyebrow: 'Role', onClose: () => this.lockInput() });
   }
 
   onFlag() {
     if (this.flagReached) return;
     this.flagReached = true;
+    sfx('flag');
     this.player.body.setVelocity(0, 0);
     this.player.play('casual-idle');
     this.openCard({
@@ -268,6 +271,7 @@ export default class Background extends BaseLevel {
       body.setVelocityY(JUMP);
       this.jumpRequestedAt = -Infinity;
       this.lastGrounded = -Infinity;
+      sfx('jump');
     }
 
     const anim = !grounded ? 'casual-jump' : body.velocity.x !== 0 ? 'casual-walk' : 'casual-idle';

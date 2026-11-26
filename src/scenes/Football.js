@@ -4,6 +4,7 @@ import { STAGE, UI, KITS, PALETTES, IS_TOUCH, FONT_HEAD, toHex } from '../config
 import { getItem } from '../data/cv.js';
 import { createTouchControls } from '../ui/TouchControls.js';
 import { setHint } from '../ui/SkipButton.js';
+import { play as sfx } from '../audio.js';
 
 // Level 2 "Game day": the angled top-down field from docs/art/football_gameplay.png.
 // Jack is #3 at middle linebacker, on defence for GB. One drive per entry in
@@ -234,14 +235,14 @@ export default class Football extends BaseLevel {
     this.qb = this.addPlayer(opp, sx - 18, mid);
     this.rb = this.addPlayer(opp, sx - 30, mid + 10);
     this.wrTop = this.addPlayer(opp, sx - 2, this.L.fieldTop + 18);
-    this.wrBot = this.addPlayer(opp, sx - 2, this.L.fieldBottom - 10);
+    this.wrBot = this.addPlayer(opp, sx - 2, this.L.fieldBottom - 22);
 
     // Defence (GB): line, Jack at middle linebacker, a second linebacker, two backs
     for (const dy of [-18, -6, 6, 18]) this.addPlayer('player_gb', sx + 6, mid + dy, true).mate = true;
     this.jack = this.addPlayer('jack_td', sx + 40, mid, true);
     this.addPlayer('player_gb', sx + 40, mid + 34, true).mate = true;
     this.addPlayer('player_gb', sx + 70, this.L.fieldTop + 26, true).mate = true;
-    this.addPlayer('player_gb', sx + 70, this.L.fieldBottom - 18, true).mate = true;
+    this.addPlayer('player_gb', sx + 70, this.L.fieldBottom - 28, true).mate = true;
 
     // Routes: the offence's options. One is the real play.
     const endX = this.L.width - this.L.endZone + 20;
@@ -249,7 +250,7 @@ export default class Football extends BaseLevel {
       dive: { runner: this.rb, pts: [[sx + 10, mid + 4], [sx + 40, mid - 22], [sx + 160, mid - 26], [endX, mid - 26]] },
       sweep: { runner: this.rb, pts: [[sx - 10, mid + 48], [sx + 36, mid + 66], [sx + 180, mid + 70], [endX, mid + 70]] },
       screen: { runner: this.wrTop, pts: [[sx + 20, this.L.fieldTop + 22], [sx + 60, this.L.fieldTop + 44], [sx + 200, this.L.fieldTop + 40], [endX, this.L.fieldTop + 40]] },
-      post: { runner: this.wrBot, pts: [[sx + 30, this.L.fieldBottom - 14], [sx + 76, this.L.fieldBottom - 48], [sx + 220, this.L.fieldBottom - 60], [endX, this.L.fieldBottom - 60]] },
+      post: { runner: this.wrBot, pts: [[sx + 30, this.L.fieldBottom - 26], [sx + 76, this.L.fieldBottom - 56], [sx + 220, this.L.fieldBottom - 66], [endX, this.L.fieldBottom - 66]] },
     };
     let shown;
     if (finale) {
@@ -319,6 +320,7 @@ export default class Football extends BaseLevel {
   // ---- the play ----
 
   snap() {
+    sfx('whistle');
     this.phase = 'play';
     this.playStart = this.time.now;
     for (const p of this.players) {
@@ -399,6 +401,7 @@ export default class Football extends BaseLevel {
       if (d <= TACKLE_RANGE) return this.tackle();
     }
     // Whiff: a short lunge with no one in reach
+    sfx('whiff');
     j.tackling = true;
     this.stunUntil = this.time.now + WHIFF_MS;
     this.time.delayedCall(WHIFF_MS, () => {
@@ -407,6 +410,7 @@ export default class Football extends BaseLevel {
   }
 
   tackle() {
+    sfx('tackle');
     this.phase = 'result';
     this.jack.tackling = true;
     this.carrier.moving = false;
@@ -449,12 +453,14 @@ export default class Football extends BaseLevel {
   }
 
   missed(reason) {
+    sfx('bad');
     this.phase = 'result';
     this.registerFail();
     this.showBanner(`${reason} · REPLAY THE DOWN`).then(() => this.setupPlay());
   }
 
   intercept() {
+    sfx('intercept');
     this.phase = 'return';
     this.registerCheckpoint();
     this.ballCarrierHasBall = false;
@@ -472,6 +478,7 @@ export default class Football extends BaseLevel {
   }
 
   touchdown() {
+    sfx('touchdown');
     this.phase = 'result';
     this.score.gb += 6;
     this.capsWon += 1;

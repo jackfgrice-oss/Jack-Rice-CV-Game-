@@ -20,7 +20,9 @@ export function createTouchControls(scene, { directions = ['left', 'right'], act
       return q;
     },
     setVisible(v) {
-      if (root) root.hidden = !v;
+      if (!root || !IS_TOUCH) return;
+      root.hidden = !v;
+      updateClearance();
     },
   };
   if (!IS_TOUCH) return api;
@@ -58,5 +60,24 @@ export function createTouchControls(scene, { directions = ['left', 'right'], act
     root.append(b);
   }
   mountForScene(scene, root);
+  // Tell the Skip/sound group where the d-pad ends (CSS --dpad-right, --dpad-bottom)
+  function updateClearance() {
+    const style = document.documentElement.style;
+    if (!root || root.hidden || !root.isConnected) {
+      document.body.classList.remove('has-dpad');
+      return;
+    }
+    const r = root.querySelector('.dpad').getBoundingClientRect();
+    style.setProperty('--dpad-right', `${Math.round(r.right + 10)}px`);
+    style.setProperty('--dpad-bottom', `${Math.round(window.innerHeight - r.bottom)}px`);
+    document.body.classList.add('has-dpad');
+  }
+  updateClearance();
+  window.addEventListener('resize', updateClearance);
+  scene.events.once('shutdown', () => {
+    window.removeEventListener('resize', updateClearance);
+    root = null;
+    updateClearance();
+  });
   return api;
 }

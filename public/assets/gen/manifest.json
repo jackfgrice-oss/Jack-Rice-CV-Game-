@@ -182,7 +182,8 @@
   "blocker": "gen/blocker.png",
   "tick": "gen/tick.png",
   "badge_csm": "gen/badge_csm.png",
-  "badge_cmi": "gen/badge_cmi.png"
+  "badge_cmi": "gen/badge_cmi.png",
+  "hub_map": "gen/hub_map.png"
  },
  "levels": {
   "background": "gen/background.json",

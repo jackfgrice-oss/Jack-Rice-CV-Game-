@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { UI, HUB_LETTERBOX } from '../config.js';
 import { setLetterbox } from '../ui/stage.js';
 import { getMeta, getProfile, getQualifications, getSkills, getTopLevelRoles, getChildRoles } from '../data/cv.js';
-import { setSkipMode, goToScene } from '../ui/SkipButton.js';
+import { setSkipMode, goToScene, setStageUiPlacement } from '../ui/SkipButton.js';
 import { el, mountForScene } from '../ui/dom.js';
 import { qualificationEntry, itemBullet, headlineStats, roleMetaLine } from '../ui/cvBlocks.js';
 
@@ -18,6 +18,7 @@ export default class Debrief extends Phaser.Scene {
 
   create() {
     setSkipMode('back');
+    setStageUiPlacement('bottom');
     this.cameras.main.setBackgroundColor(UI.navy_dk);
     setLetterbox(HUB_LETTERBOX);
 

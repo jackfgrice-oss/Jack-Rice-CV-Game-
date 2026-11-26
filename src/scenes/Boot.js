@@ -19,6 +19,7 @@ export default class Boot extends Phaser.Scene {
 
     if (errors.length) {
       errors.forEach((e) => console.error(`cv.json: ${e}`));
+      document.getElementById('splash')?.remove();
       this.showErrors(errors);
       return;
     }
@@ -41,7 +42,10 @@ export default class Boot extends Phaser.Scene {
     const fonts = ['8px "Press Start 2P"', '16px "Pixelify Sans"', 'bold 16px "Pixelify Sans"'];
     Promise.all(fonts.map((f) => document.fonts.load(f)))
       .catch(() => {})
-      .then(() => this.scene.start('Hub'));
+      .then(() => {
+        document.getElementById('splash')?.remove();
+        this.scene.start('Hub');
+      });
   }
 
   showErrors(errors) {

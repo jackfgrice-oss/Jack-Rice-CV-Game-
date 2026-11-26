@@ -2,13 +2,14 @@ import Phaser from 'phaser';
 import { UI, STAGE, LEVEL_DESIGN, REDUCED_MOTION, FONT_HEAD } from '../config.js';
 import { getDesign, getLevel, getLevelKeys, getItem, getQualification, getRole, getMeta, getSkills } from '../data/cv.js';
 import { completeLevel } from '../data/progress.js';
-import { setSkipMode, setHint, setSkipLevel } from '../ui/SkipButton.js';
+import { setSkipMode, setHint, setSkipLevel, setStageUiPlacement } from '../ui/SkipButton.js';
 import { setLetterbox } from '../ui/stage.js';
 import { openSummaryCard } from '../ui/SummaryCard.js';
 import { openFactCard } from '../ui/FactCard.js';
 import { HudBar } from '../ui/HudBar.js';
 import { roleMetaLine } from '../ui/cvBlocks.js';
 import { el, mountForScene } from '../ui/dom.js';
+import { play as sfx } from '../audio.js';
 
 // Shared behaviour for every level:
 // - collected keys + HUD count
@@ -38,8 +39,10 @@ export default class BaseLevel extends Phaser.Scene {
     this.finished = false;
     this.cameras.main.setBackgroundColor(this.design.letterbox);
     setLetterbox(this.design.letterbox);
+    if (!REDUCED_MOTION) this.cameras.main.fadeIn(220, 22, 20, 28);
     setSkipLevel(null);
     setHint(null);
+    setStageUiPlacement('bottom');
 
     // Top bar: "1 PRE-SEASON" left; levels fill the centre and right.
     this.hud = new HudBar(this, { left: `${this.index + 1} ${this.design.name.toUpperCase()}` });
@@ -114,6 +117,7 @@ export default class BaseLevel extends Phaser.Scene {
   openCard(props) {
     this.pausedByCard = true;
     this.applyPause();
+    sfx('card');
     return openFactCard({
       scene: this,
       ...props,
@@ -121,6 +125,7 @@ export default class BaseLevel extends Phaser.Scene {
         this.pausedByCard = false;
         this.lastCardCloseAt = this.time.now; // the closing keypress reaches Phaser a frame later
         this.applyPause();
+        sfx('close');
         props.onClose?.();
       },
     });
@@ -133,6 +138,7 @@ export default class BaseLevel extends Phaser.Scene {
     const isNew = !this.collected.has(key);
     this.collected.add(key);
     this.updateHudCount();
+    if (isNew) sfx('collect');
     if (silent) {
       onClose?.();
       return isNew;

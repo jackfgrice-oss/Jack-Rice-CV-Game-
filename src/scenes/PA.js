@@ -4,6 +4,7 @@ import { STAGE, UI, PALETTES, IS_TOUCH, REDUCED_MOTION, FONT_HEAD, toHex } from 
 import { getRole, getSkills, getLevel, getQualification } from '../data/cv.js';
 import { setHint } from '../ui/SkipButton.js';
 import { roleMetaLine } from '../ui/cvBlocks.js';
+import { play as sfx } from '../audio.js';
 
 // Level 4 "Delivery": the bright office and whiteboard Scrum board from
 // docs/art/pa_gameplay.png. The skills arrive in To Do as sticky notes; the
@@ -142,7 +143,12 @@ export default class PA extends BaseLevel {
     const blocker = this.add.image(16, -4, 'blocker').setOrigin(0, 0).setVisible(false);
     const tick = this.add.image(15, 10, 'tick').setOrigin(0, 0).setVisible(false);
     const node = this.add.container(0, 0, [note, blocker, tick]).setDepth(10);
-    node.setSize(this.L.note.w, this.L.note.h).setInteractive({ draggable: true, useHandCursor: true });
+    node.setSize(this.L.note.w, this.L.note.h).setInteractive({
+      hitArea: new Phaser.Geom.Rectangle(-6, -6, this.L.note.w + 12, this.L.note.h + 12),
+      hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+      draggable: true,
+      useHandCursor: true,
+    });
     const t = { index: i, key: `skill:${i}`, skill, epic: this.epicOf(skill), col: 0, blocked: false, blockedAt: 0, node, blockerImg: blocker, tickImg: tick, dragging: false, pressed: false };
     this.input.setDraggable(node);
     node.on('pointerdown', () => {
@@ -246,6 +252,7 @@ export default class PA extends BaseLevel {
   moveTo(t, col) {
     if (this.phase !== 'sprint' || t.blocked || col <= t.col) return;
     t.col = col;
+    sfx(col === 2 ? 'good' : 'note');
     this.jack.play('suit-walk', true);
     this.time.delayedCall(450, () => this.jack.play('suit-idle', true));
     if (col === 2) {
@@ -300,6 +307,7 @@ export default class PA extends BaseLevel {
     t.blocked = true;
     t.blockedAt = this.elapsed;
     t.blockerImg.setVisible(true);
+    sfx('blocker');
     this.flash('BLOCKER');
   }
 
@@ -320,6 +328,7 @@ export default class PA extends BaseLevel {
     const img = this.add.image(pos.x, pos.y, `badge_${kind}`).setOrigin(0, 0).setDepth(20).setInteractive({ useHandCursor: true });
     img.on('pointerup', () => this.collectBadge(kind));
     this.badges[kind] = img;
+    sfx('badge');
     if (!REDUCED_MOTION) this.tweens.add({ targets: img, y: pos.y - 2, duration: 500, yoyo: true, repeat: -1, ease: 'Stepped', easeParams: [2] });
     setHint(IS_TOUCH ? 'TAP THE BADGE' : 'ENTER = BADGE');
   }

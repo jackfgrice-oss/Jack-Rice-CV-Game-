@@ -3,7 +3,8 @@ import BaseLevel from './BaseLevel.js';
 import { STAGE, HUD_HEIGHT, UI, PALETTES, IS_TOUCH, REDUCED_MOTION, FONT_HEAD, toHex } from '../config.js';
 import { getItem, getRole, getQualification } from '../data/cv.js';
 import { createTouchControls } from '../ui/TouchControls.js';
-import { setHint } from '../ui/SkipButton.js';
+import { setHint, setStageUiPlacement } from '../ui/SkipButton.js';
+import { play as sfx, startRain, stopRain, onMuteChange, isMuted } from '../audio.js';
 
 // Level 3 "Operations": a ¾ top-down map of the Welsh hills in heavy rain,
 // matching docs/art/military_gameplay.png. Jack moves between objectives and
@@ -80,6 +81,11 @@ export default class Military extends BaseLevel {
 
     this.gateDone = false;
     this.phase = 'map';
+    // rain ambience follows the mute toggle
+    const rain = () => (this.phase === 'map' && !isMuted() ? startRain(REDUCED_MOTION ? 0.06 : 0.12) : stopRain());
+    rain();
+    onMuteChange(rain);
+    this.events.once('shutdown', () => stopRain());
     this.hud.setRight(this.role.headlineStats.map((s) => s.value).join('  '));
     this.updateHudCount();
     setHint(IS_TOUCH ? null : 'SPACE = INTERACT');
@@ -190,6 +196,7 @@ export default class Military extends BaseLevel {
     }
     const o = hit.target;
     o.done = true;
+    sfx('blip');
     o.marker.redraw(M.screen_green);
     o.marker.text.setText('✓');
     this.collect(o.key);
@@ -287,6 +294,9 @@ export default class Military extends BaseLevel {
 
   enterOps() {
     this.phase = 'ops';
+    setStageUiPlacement('top'); // the trays sit along the bottom edge
+    stopRain();
+    sfx('door');
     this.rain.setVisible(false);
     this.ripples.setVisible(false);
     this.labelBox.setVisible(false);
@@ -397,6 +407,7 @@ export default class Military extends BaseLevel {
     const ok = TRAYS[i] === this.task.tray;
     if (ok) this.sorted += 1;
     else this.wrong += 1;
+    sfx(ok ? 'good' : 'bad');
     const r = this.L.ops.trays[i];
     const fb = this.add.text(r.x + r.w / 2, r.y - 6, ok ? '✓' : '✗', { fontFamily: FONT_HEAD, fontSize: '8px', color: ok ? M.screen_green : UI.red, resolution: 1 }).setOrigin(0.5, 1).setScrollFactor(0).setDepth(1100);
     this.time.delayedCall(500, () => fb.destroy());
@@ -434,7 +445,10 @@ export default class Military extends BaseLevel {
       });
       return;
     }
-    if (!this.task && now >= this.nextTask) this.spawnTask();
+    if (!this.task && now >= this.nextTask) {
+      this.spawnTask();
+      sfx('tick');
+    }
     else if (this.task && now - this.task.born > TASK_LIFE_MS) {
       // Left too long: it goes back in the queue, no penalty
       this.task.node.destroy();

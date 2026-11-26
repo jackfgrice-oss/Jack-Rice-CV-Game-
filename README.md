@@ -24,6 +24,8 @@ npm run preview    # serve the production build
 - `src/config.js` holds the palette, timings and level design (cv.json ids only).
 - `src/data/validate.js` is shared by the prebuild check and the Boot scene.
 - Text-heavy UI (SummaryCard, Debrief, Skip to CV) is HTML layered over the canvas, so it stays selectable and at full size on phones.
+- `src/audio.js` synthesises every sound effect with WebAudio (no audio files). Sound is off until the player turns it on; the choice is remembered.
+- `src/vendor/phaser-slim.js` is a trimmed Phaser build with only the systems and game objects the scenes use (`import Phaser from 'phaser'` resolves to it via `vite.config.js`). If a scene needs a game object that isn't listed there, add its class and factory to that file.
 
 ## Art kit
 
@@ -39,4 +41,8 @@ Phases 2–4 are done: art kit and all four levels with final art.
 - Military ("Operations") is complete: the gate, six objectives and bonus intel in the rain, then the ops-room sorting game and the commendation card. `python3 scripts/playtest/military.py` plays it through.
 - PA ("Delivery") is complete: the sprint board with blockers and badges, epic cards and the Sprint review. `python3 scripts/playtest/pa.py` plays it through.
 
-All four levels are playable end to end. Remaining: polish (hub map art, audio, transitions) and deploy.
+All four levels are playable end to end, with final art, sound and phone controls.
+
+Load (Chrome "Slow 4G" profile, first visit): loading screen at 0.6 s, map ready at 2.8 s, 317 KB downloaded; each level then fetches about 17 KB of its own art.
+
+Remaining: deploy (GitHub Action to Pages) and the public CV PDF.

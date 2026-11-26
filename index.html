@@ -7,13 +7,32 @@
     <title>Jack Rice CV Game</title>
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/helmet_32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/assets/brand/helmet_16.png" />
+    <!-- Fetch the fonts and hub layout while the JavaScript downloads. (Images are not
+         preloaded: Phaser fetches them in a way a preload cannot be matched to.) -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/press-start-2p/files/press-start-2p-latin-400-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" />
+    <link rel="preload" as="fetch" crossorigin href="/assets/gen/hub.json" />
+    <style>
+      #splash { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: #2f66a0; color: #f4efe2; font: 16px/1.4 monospace; }
+      #splash .box { text-align: center; }
+      #splash .bar { width: 160px; height: 8px; margin: 12px auto 0; border: 2px solid #16141c; background: #1d2b5a; overflow: hidden; }
+      #splash .bar i { display: block; height: 100%; width: 30%; background: #d6ae68; animation: splash 1s linear infinite; }
+      @keyframes splash { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+      @media (prefers-reduced-motion: reduce) { #splash .bar i { animation: none; width: 100%; } }
+    </style>
   </head>
   <body>
+    <div id="splash" role="status"><div class="box"><img src="/assets/brand/helmet_64.png" width="64" height="64" alt="" style="image-rendering: pixelated" /><div>Loading…</div><div class="bar"><i></i></div></div></div>
     <div id="game"></div>
     <div id="ui"></div>
     <div class="stage-ui">
-      <button id="skip" type="button" class="pxbtn" hidden>SKIP TO CV</button>
-      <button id="skip-level" type="button" class="pxbtn" hidden>SKIP LEVEL</button>
+      <div class="stage-left">
+        <button id="skip-level" type="button" class="pxbtn" hidden>SKIP LEVEL</button>
+        <div class="stage-row">
+          <button id="skip" type="button" class="pxbtn" hidden>SKIP TO CV</button>
+          <button id="mute" type="button" class="pxbtn pxbtn-mute" aria-pressed="false" aria-label="Sound off">♪ OFF</button>
+        </div>
+      </div>
       <div id="hint" class="pxbtn pxbtn-hint" role="status" hidden></div>
     </div>
     <noscript>This game needs JavaScript turned on.</noscript>

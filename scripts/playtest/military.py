@@ -155,7 +155,7 @@ def run_full(p, name, viewport, touch):
     page.screenshot(path=f"{SHOTS}/mil-{name}-0-start.png")
     cards = []
     # through the gate: qualification card then role card
-    ctl.steer(1, 0); page.wait_for_timeout(900); ctl.release()
+    ctl.steer(1, 0); page.wait_for_timeout(1400); ctl.release()
     for _ in range(2):
         page.wait_for_timeout(200); st = page.evaluate(JS)
         if st['overlay']: cards.append(st['title']); ctl.dismiss(); page.wait_for_timeout(300)
@@ -217,7 +217,7 @@ def run_gate_check(p):
     # The ops door refuses until every primary objective is done
     b, page, errs = launch(p, {"width": 1280, "height": 720}, False)
     ctl = Keys(page); goto_military(page)
-    ctl.steer(1, 0); page.wait_for_timeout(900); ctl.release()
+    ctl.steer(1, 0); page.wait_for_timeout(1400); ctl.release()
     for _ in range(2):
         page.wait_for_timeout(200)
         if page.evaluate(JS)['overlay']: ctl.dismiss(); page.wait_for_timeout(300)

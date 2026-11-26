@@ -2,9 +2,10 @@ import Phaser from 'phaser';
 import { STAGE, HUD_HEIGHT, UI, PALETTES, LEVEL_DESIGN, IS_TOUCH, REDUCED_MOTION, FONT_HEAD, FONT_BODY, HUB_LETTERBOX, toHex } from '../config.js';
 import { getMeta, getLevel } from '../data/cv.js';
 import { isUnlocked, isComplete, completedCount } from '../data/progress.js';
-import { setSkipMode, setHint, setSkipLevel } from '../ui/SkipButton.js';
+import { setSkipMode, setHint, setSkipLevel, setStageUiPlacement } from '../ui/SkipButton.js';
 import { setLetterbox } from '../ui/stage.js';
 import { HudBar, pixelText } from '../ui/HudBar.js';
+import { play as sfx } from '../audio.js';
 
 const PREV = new Set(['ArrowLeft', 'ArrowUp', 'KeyA', 'KeyW']);
 const NEXT = new Set(['ArrowRight', 'ArrowDown', 'KeyD', 'KeyS']);
@@ -14,12 +15,15 @@ const H = PALETTES['Hub map'];
 // Hub map: a placeholder map of the UK and northern Europe in the Hub palette,
 // with one pin per level at the location CLAUDE.md gives it, in play order.
 // The pixel-map art pass comes later.
-const PINS = {
-  background: { x: 150, y: 118, label: { dx: 10, dy: -4 } },
-  football: { x: 404, y: 72, label: { dx: -2, dy: 10, align: 1 } },
-  military: { x: 118, y: 162, label: { dx: -8, dy: 10, align: 1 } },
-  pa: { x: 168, y: 188, label: { dx: 10, dy: -2 } },
+// Label placement per pin. align: 0 = left of text at x, 1 = centred, 2 = right edge at x.
+const LABELS = {
+  background: { dx: 12, dy: -16, align: 0 },
+  football: { dx: -14, dy: -26, align: 2 },
+  military: { dx: -10, dy: -4, align: 2 },
+  pa: { dx: 12, dy: -4, align: 0 },
 };
+// Jack stands just above the selected pin, clear of every label.
+const JACK_DY = -13;
 
 export default class Hub extends Phaser.Scene {
   constructor() {
@@ -30,11 +34,22 @@ export default class Hub extends Phaser.Scene {
     this.focusId = data?.focus ?? null;
   }
 
+  preload() {
+    this.load.setPath(`${import.meta.env.BASE_URL}assets/gen/`);
+    this.load.image('hub_map', 'hub_map.png');
+    this.load.json('hub-layout', 'hub.json');
+    this.load.spritesheet('jack_casual', 'jack_casual.png', { frameWidth: 24, frameHeight: 32 });
+  }
+
   create() {
     setSkipMode('skip');
     setSkipLevel(null);
+    setStageUiPlacement('bottom');
     setLetterbox(HUB_LETTERBOX);
     this.cameras.main.setBackgroundColor(H.sea);
+    if (!REDUCED_MOTION) this.cameras.main.fadeIn(220, 47, 102, 160);
+    const layout = this.cache.json.get('hub-layout');
+    this.add.image(0, 0, 'hub_map').setOrigin(0, 0).setDepth(-20);
 
     this.nodes = LEVEL_DESIGN.map((design, index) => ({
       design,
@@ -42,8 +57,9 @@ export default class Hub extends Phaser.Scene {
       level: getLevel(design.id),
       unlocked: isUnlocked(design.id),
       complete: isComplete(design.id),
-      pin: PINS[design.id],
+      pin: { ...layout.pins[design.id], label: LABELS[design.id] },
     }));
+    this.markers = layout.markers;
     const playable = this.nodes.filter((n) => n.unlocked);
     const focus =
       this.nodes.find((n) => n.design.id === this.focusId && n.unlocked) ||
@@ -53,6 +69,7 @@ export default class Hub extends Phaser.Scene {
 
     this.drawMap();
     this.drawPins();
+    this.buildJack();
 
     const meta = getMeta();
     this.hud = new HudBar(this, { left: meta.name, right: `${completedCount()}/${this.nodes.length} DONE` });
@@ -73,31 +90,12 @@ export default class Hub extends Phaser.Scene {
   }
 
   drawMap() {
-    const g = this.add.graphics();
-    const blob = (pts, fill, edge) => {
-      g.fillStyle(toHex(edge), 1);
-      g.fillPoints(pts.map((p) => new Phaser.Math.Vector2(p[0], p[1] + 3)), true);
-      g.fillStyle(toHex(fill), 1);
-      g.fillPoints(pts.map((p) => new Phaser.Math.Vector2(p[0], p[1])), true);
-    };
-    // Great Britain and Ireland (very rough), Scandinavia, the Continent
-    blob([[135, 60], [170, 50], [190, 80], [182, 120], [196, 150], [186, 200], [150, 212], [120, 196], [100, 170], [118, 140], [108, 104], [124, 72]], H.land, H.land_dk);
-    blob([[62, 128], [92, 122], [98, 150], [86, 176], [60, 172], [52, 148]], H.land, H.land_dk);
-    blob([[300, 20], [350, 16], [420, 30], [470, 24], [480, 60], [460, 110], [410, 140], [360, 120], [330, 140], [300, 110], [290, 60]], H.land, H.land_dk);
-    blob([[230, 200], [300, 176], [380, 170], [480, 160], [480, 270], [230, 270], [210, 236]], H.land, H.land_dk);
-    g.fillStyle(toHex(H.hills), 1);
-    [[140, 100], [160, 90], [330, 60], [420, 60], [440, 90]].forEach(([x, y]) => g.fillTriangle(x, y + 8, x + 8, y - 4, x + 16, y + 8));
-    // sea texture
-    g.fillStyle(toHex(H.sea_dk), 1);
-    for (let i = 0; i < 40; i++) {
-      const x = (i * 97) % STAGE.width;
-      const y = HUD_HEIGHT + 20 + ((i * 53) % (STAGE.height - 40));
-      g.fillRect(x, y, 6, 1);
-    }
+    const g = this.add.graphics().setDepth(-10);
     // the three smaller markers from CLAUDE.md
+    g.fillStyle(toHex(UI.ink), 1);
+    Object.values(this.markers).forEach(([x, y]) => g.fillRect(x - 2, y - 2, 5, 5));
     g.fillStyle(toHex(H.sand), 1);
-    [[300, 214], [430, 66], [296, 262]].forEach(([x, y]) => g.fillRect(x, y, 3, 3));
-
+    Object.values(this.markers).forEach(([x, y]) => g.fillRect(x - 1, y - 1, 3, 3));
     // dashed path between pins in order: solid white once open, faint while locked
     for (let i = 0; i < this.nodes.length - 1; i++) {
       const a = this.nodes[i].pin;
@@ -106,13 +104,48 @@ export default class Hub extends Phaser.Scene {
       g.fillStyle(toHex(open ? H.path : H.sea_dk), 1);
       const len = Phaser.Math.Distance.Between(a.x, a.y, b.x, b.y);
       const steps = Math.floor(len / 6);
-      for (let s = 1; s < steps; s++) {
-        if (s % 2) continue;
-        const t = s / steps;
+      for (let st = 1; st < steps; st++) {
+        if (st % 2) continue;
+        const t = st / steps;
         g.fillRect(Math.round(a.x + (b.x - a.x) * t), Math.round(a.y + (b.y - a.y) * t), 2, 2);
       }
     }
     this.mapGraphics = g;
+  }
+
+  // Jack stands at the selected pin and walks the path when the selection changes.
+  buildJack() {
+    const a = this.anims;
+    if (!a.exists('casual-walk')) {
+      a.create({ key: 'casual-walk', frames: a.generateFrameNumbers('jack_casual', { start: 1, end: 4 }), frameRate: 8, repeat: -1 });
+      a.create({ key: 'casual-idle', frames: [{ key: 'jack_casual', frame: 0 }], frameRate: 1 });
+      a.create({ key: 'casual-jump', frames: [{ key: 'jack_casual', frame: 5 }], frameRate: 1 });
+    }
+    const p = this.nodes[this.selected].pin;
+    this.jackSprite = this.add.sprite(p.x, p.y + JACK_DY, 'jack_casual', 0).setOrigin(0.5, 1).setDepth(50);
+    this.jackSprite.play('casual-idle');
+  }
+
+  walkJackTo(i) {
+    const p = this.nodes[i].pin;
+    const tx = p.x;
+    const ty = p.y + JACK_DY;
+    this.walkTween?.stop();
+    if (REDUCED_MOTION) {
+      this.jackSprite.setPosition(tx, ty);
+      return;
+    }
+    const dist = Phaser.Math.Distance.Between(this.jackSprite.x, this.jackSprite.y, tx, ty);
+    this.jackSprite.setFlipX(tx < this.jackSprite.x);
+    this.jackSprite.play('casual-walk', true);
+    this.walkTween = this.tweens.add({
+      targets: this.jackSprite,
+      x: tx,
+      y: ty,
+      duration: Math.min(900, dist * 6),
+      ease: 'Linear',
+      onComplete: () => this.jackSprite.play('casual-idle', true),
+    });
   }
 
   drawPins() {
@@ -128,17 +161,34 @@ export default class Hub extends Phaser.Scene {
       g.fillStyle(toHex(UI.paper), 1);
       g.fillRect(x - 1, y - 9, 2, 2);
       const lab = node.pin.label;
-      const t1 = pixelText(this, x + lab.dx, y + lab.dy, `${i + 1} ${node.level.title}`, { color: node.unlocked ? UI.paper : UI.mid, size: 8 });
-      const t2 = pixelText(this, x + lab.dx, y + lab.dy + 10, node.complete ? 'DONE' : node.unlocked ? 'PLAY' : 'LOCKED', { color: node.complete ? UI.gold_lt : node.unlocked ? UI.gold_lt : UI.mid, size: 8 });
-      if (lab.align === 1) {
-        t1.setOrigin(0.5, 0);
-        t2.setOrigin(0.5, 0);
+      const t1 = pixelText(this, x + lab.dx, y + lab.dy, `${i + 1} ${node.level.title}`, { color: node.unlocked ? UI.paper : '#d8dde4', size: 8 });
+      const t2 = pixelText(this, x + lab.dx, y + lab.dy + 10, node.complete ? 'DONE' : node.unlocked ? 'PLAY' : 'LOCKED', { color: node.unlocked ? UI.gold_lt : '#c9ccd4', size: 8 });
+      const ox = [0, 0.5, 1][lab.align ?? 0];
+      t1.setOrigin(ox, 0);
+      t2.setOrigin(ox, 0);
+      // keep both lines inside the stage
+      for (const t of [t1, t2]) {
+        const left = t.x - t.width * ox;
+        if (left < 4) t.x += 4 - left;
+        if (left + t.width > STAGE.width - 4) t.x -= left + t.width - (STAGE.width - 4);
       }
       [t1, t2].forEach((t) => t.setShadow(1, 1, UI.ink, 0, false, true));
-      const zone = this.add.zone(x, y - 2, Math.max(44, t1.width + 20), 40).setInteractive({ useHandCursor: node.unlocked });
-      zone.on('pointerover', () => this.select(i));
-      zone.on('pointerup', () => this.activate(i));
-      return { g, t1, t2, zone };
+      // Two tight tap zones: the marker itself, and its own label. Pins sit
+      // close together on the map, so one wide zone would cover a neighbour.
+      const lx = Math.min(t1.getTopLeft().x, t2.getTopLeft().x);
+      const ly = t1.getTopLeft().y;
+      const lw = Math.max(t1.width, t2.width);
+      const lh = t2.getBottomRight().y - ly;
+      const zones = [
+        this.add.zone(x, y - 6, 24, 28),
+        this.add.zone(lx + lw / 2, ly + lh / 2, lw + 6, lh + 4),
+      ];
+      for (const zone of zones) {
+        zone.setInteractive({ useHandCursor: node.unlocked });
+        zone.on('pointerover', () => this.select(i));
+        zone.on('pointerup', () => this.activate(i));
+      }
+      return { g, t1, t2, zones };
     });
     this.ring = this.add.graphics();
     this.drawRing();
@@ -158,6 +208,8 @@ export default class Hub extends Phaser.Scene {
     if (!this.nodes[i].unlocked || i === this.selected) return;
     this.selected = i;
     this.drawRing();
+    this.walkJackTo(i);
+    sfx('select');
   }
 
   step(dir) {
@@ -176,7 +228,14 @@ export default class Hub extends Phaser.Scene {
       this.flash(`FINISH ${prev.level.title} FIRST`);
       return;
     }
-    this.scene.start(node.design.scene);
+    sfx('start');
+    if (REDUCED_MOTION) {
+      this.scene.start(node.design.scene);
+      return;
+    }
+    this.jackSprite.play('casual-jump', true);
+    this.cameras.main.fadeOut(200, 22, 20, 28);
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start(node.design.scene));
   }
 
   flash(message) {

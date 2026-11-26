@@ -30,7 +30,7 @@ PRIMARY = [
     dict(id='wessex-storm', kind='sandbags', x=860, y=206),
     dict(id='nato', kind='tent', x=1000, y=124),
 ]
-INTEL = [dict(x=150, y=100), dict(x=250, y=240), dict(x=520, y=236), dict(x=582, y=98), dict(x=930, y=100), dict(x=1080, y=240)]
+INTEL = [dict(x=150, y=100), dict(x=260, y=224), dict(x=520, y=226), dict(x=582, y=98), dict(x=930, y=100), dict(x=1080, y=226)]
 TRACK = [(40, 182), (180, 204), (300, 164), (420, 196), (560, 142), (700, 206), (840, 152), (980, 204), (1100, 172), (1160, 140)]
 WALLS = [  # segments [(x0,y0),(x1,y1)]; collision rects are derived
     [(380, 72), (380, 150)], [(380, 212), (380, 251)],
@@ -39,7 +39,7 @@ WALLS = [  # segments [(x0,y0),(x1,y1)]; collision rects are derived
     [(0, 140), (120, 150)], [(1030, 112), (1110, 118)],
 ]
 PUDDLES = [(130, 214, 9), (285, 178, 7), (392, 132, 6), (60, 200, 6), (640, 172, 8), (900, 226, 7), (1050, 196, 6)]
-GATE = dict(x=26, y=126, w=12, h=110)  # pillars above and below the track; Jack walks between them
+GATE = dict(x=200, y=140, w=12, h=110)  # pillars above and below the track; Jack walks between them
 BUNKER = dict(x=1128, y=78, w=52, h=30)
 
 
@@ -255,7 +255,7 @@ def build(out_dir):
     layout = dict(
         width=WORLD_W, height=H,
         walk=dict(top=WALK_TOP, bottom=WALK_BOTTOM, left=8, right=WORLD_W - 8),
-        start=dict(x=14, y=184),
+        start=dict(x=150, y=196),
         gate=dict(x=GATE['x'], y=GATE['y'], w=GATE['w'], h=GATE['h']),
         primary=PRIMARY,
         intel=INTEL,
