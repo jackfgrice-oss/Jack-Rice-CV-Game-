@@ -269,6 +269,12 @@
     { "id": "background", "title": "Background", "qualifications": ["ba"], "roles": ["dw-sales"] },
     { "id": "football", "title": "American Football", "qualifications": [], "roles": ["athlete"] },
     { "id": "military", "title": "Military", "qualifications": ["rmas"], "roles": ["army-ops"] },
-    { "id": "pa", "title": "PA Consulting", "qualifications": ["csm", "cmi-l7"], "roles": ["pa-consultant", "pa-archive", "pa-roadmap"] }
+    {
+      "id": "pa", "title": "PA Consulting", "qualifications": ["csm", "cmi-l7"], "roles": ["pa-consultant", "pa-archive", "pa-roadmap"],
+      "epics": {
+        "pa-archive": ["Leadership & Management", "Complex Project Delivery", "Empowering Teams", "Performance Optimisation", "Continual Improvement", "Conflict Management", "Managing Risks & Dependencies"],
+        "pa-roadmap": ["Coaching & Mentoring", "Stakeholder Management", "Requirements Definition", "Emotional Intelligence", "Cross-functional Leadership", "Reporting", "Operating Model Design"]
+      }
+    }
   ]
 }

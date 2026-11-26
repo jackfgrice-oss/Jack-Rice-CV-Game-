@@ -26,7 +26,7 @@ A short browser game that presents Jack Rice's CV as four playable levels: Backg
 - `roles`: newest first. Project roles have a `parentId`, and each role has `items`.
 - An item's `type` is `responsibility`, `achievement` or `quote`. An optional `stat` drives counters and meters: `{ from (default 0), to, prefix?, unit?, caption }`.
 - `gb-caps.caps` lists the three GB caps in order, with opponent name and code. The Football level's drives come from it.
-- `levels`: which qualifications and roles each level uses, by id.
+- `levels`: which qualifications and roles each level uses, by id. The PA level also has `epics`: which skills belong to each project role (Jack's split).
 
 ## Art direction
 

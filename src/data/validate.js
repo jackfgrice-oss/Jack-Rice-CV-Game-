@@ -183,6 +183,27 @@ export function validateCv(cv, design = [], { kitCodes = null } = {}) {
       }
     });
 
+  // levels[].epics: every skill in exactly one epic, each epic a project role of that level
+  (cv.levels || []).forEach((l) => {
+    if (l.epics === undefined) return;
+    const seen = new Map();
+    Object.entries(l.epics).forEach(([roleId, list]) => {
+      if (!(l.roles || []).includes(roleId)) err(`level "${l.id}": epic "${roleId}" is not one of the level's roles`);
+      if (!Array.isArray(list)) {
+        err(`level "${l.id}": epic "${roleId}" must be an array of skills`);
+        return;
+      }
+      list.forEach((skill) => {
+        if (!(cv.skills || []).includes(skill)) err(`level "${l.id}": epic "${roleId}" lists "${skill}", which is not in skills`);
+        if (seen.has(skill)) err(`level "${l.id}": skill "${skill}" is in both "${seen.get(skill)}" and "${roleId}"`);
+        seen.set(skill, roleId);
+      });
+    });
+    (cv.skills || []).forEach((skill) => {
+      if (!seen.has(skill)) err(`level "${l.id}": skill "${skill}" is in no epic`);
+    });
+  });
+
   // design vs cv.levels
   design.forEach((d, i) => {
     const level = cv.levels?.[i];
