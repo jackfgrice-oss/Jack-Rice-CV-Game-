@@ -31,8 +31,9 @@ npm run preview    # serve the production build
 
 ## Status
 
-Phase 2 (art kit) and Phase 3 (Background level, final art) are done.
+Phases 2–4a are done: art kit, Background level and Football level with final art.
 
 - 480×270 stage with integer zoom where possible, letterboxed in the level's darkest colour. Portrait phones get a rotate prompt; the HTML cards and Debrief work in either orientation.
 - `src/scenes/BaseLevel.js` holds the shared level behaviour: collected keys and HUD bar, FactCards that pause play, checkpoint respawn with "Skip level" after two failures in a row, pause on blur, and the SummaryCard.
-- Football, Military and PA are still stubs that go straight to their SummaryCard.
+- Football ("Game day") is complete: three drives from `gb-caps.caps`, route read, tackles, replayed downs and the interception return. `python3 scripts/playtest/football.py` plays it through.
+- Military and PA are still stubs that go straight to their SummaryCard.

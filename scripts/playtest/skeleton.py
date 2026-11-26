@@ -74,9 +74,10 @@ def run(p, name, ctx_args, touch):
     page.screenshot(path=f"{SHOTS}/{name}-1-hub.png")
     for i, lid in enumerate(LEVELS):
         open_level(page, i, touch)
-        if lid == 'background':
-            page.wait_for_function("() => window.__game.scene.isActive('Background')"); page.wait_for_timeout(300)
-            page.evaluate("() => { const s = window.__game.scene.getScene('Background'); s.keys.forEach((k, j) => j % 2 === 0 && s.collected.add(k)); s.finish(); }")
+        scene = {'background': 'Background', 'football': 'Football', 'military': 'Military', 'pa': 'PA'}[lid]
+        page.wait_for_function("(k) => window.__game.scene.isActive(k)", arg=scene); page.wait_for_timeout(400)
+        # Real levels are finished through the shared finish(); stubs have already finished themselves
+        page.evaluate("(k) => { const s = window.__game.scene.getScene(k); if (!s.finished) { s.keys.forEach((key, j) => j % 2 === 0 && s.collected.add(key)); s.finish(); } }", scene)
         page.wait_for_selector(".overlay .card-header", timeout=5000); page.wait_for_timeout(300)
         body = page.inner_text(".card")
         missing = [s for s in level_strings(lid) if s not in body]

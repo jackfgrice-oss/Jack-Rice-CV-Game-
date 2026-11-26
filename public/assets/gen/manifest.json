@@ -166,9 +166,13 @@
   "token_ba": "gen/token_ba.png",
   "token_target": "gen/token_target.png",
   "token_contract": "gen/token_contract.png",
-  "flag": "gen/flag.png"
+  "flag": "gen/flag.png",
+  "fb_day": "gen/fb_day.png",
+  "fb_dusk": "gen/fb_dusk.png",
+  "fb_night": "gen/fb_night.png"
  },
  "levels": {
-  "background": "gen/background.json"
+  "background": "gen/background.json",
+  "football": "gen/football.json"
  }
 }

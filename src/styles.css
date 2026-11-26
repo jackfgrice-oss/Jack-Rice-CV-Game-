@@ -155,14 +155,13 @@ body.touch #hint {
   display: none;
 }
 
+/* above the tallest (four-way) d-pad, clear of the card title bar */
 body.touch #skip {
-  bottom: auto;
-  top: calc(20px * var(--zoom));
+  bottom: 216px;
 }
 
 body.touch #skip-level {
-  bottom: auto;
-  top: calc(20px * var(--zoom) + 44px);
+  bottom: 260px;
 }
 
 .btn {

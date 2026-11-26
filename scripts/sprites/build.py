@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from px import ROOT, SKIN, SPEC, sheet  # noqa: E402
 import characters as ch  # noqa: E402
 import background_level  # noqa: E402
+import football_level  # noqa: E402
 
 OUT = ROOT / 'public' / 'assets' / 'gen'
 OUT.mkdir(parents=True, exist_ok=True)
@@ -46,7 +47,10 @@ for i, skin in enumerate(SKIN):
 layout = background_level.build(OUT)
 for name in ('bg_sky', 'bg_far', 'bg_mid', 'token_trait', 'token_ba', 'token_target', 'token_contract', 'flag'):
     manifest['images'][name] = f'gen/{name}.png'
-manifest['levels'] = {'background': 'gen/background.json'}
+football_level.build(OUT)
+for mode in ('day', 'dusk', 'night'):
+    manifest['images'][f'fb_{mode}'] = f'gen/fb_{mode}.png'
+manifest['levels'] = {'background': 'gen/background.json', 'football': 'gen/football.json'}
 
 (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=1))
 print(f"wrote {len(manifest['sheets'])} sheets, {len(manifest['images'])} images and background.json to {OUT.relative_to(ROOT)}")
