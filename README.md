@@ -27,4 +27,8 @@ npm run preview    # serve the production build
 
 ## Status
 
-Phase 1 (skeleton) is done. The four levels are stubs that go straight to their SummaryCard and mark every other item as collected, so both card styles can be checked.
+Phase 2 is done: the Background level ("Pre-season") is complete and sets the pattern for the others.
+
+- `src/scenes/BaseLevel.js` holds the shared level behaviour: collected keys and HUD, FactCards that pause play, checkpoint respawn with "Skip level" after two failures in a row, pause on blur, and the SummaryCard.
+- `src/ui/FactCard.js`, `StatCounter.js`, `TouchControls.js` and `Hud.js` are the reusable pieces.
+- Football, Military and PA are still stubs that go straight to their SummaryCard.

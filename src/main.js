@@ -21,6 +21,10 @@ const game = new Phaser.Game({
   parent: 'game',
   backgroundColor: PALETTE.bg,
   banner: false,
+  physics: {
+    default: 'arcade',
+    arcade: { gravity: { x: 0, y: 0 }, debug: false },
+  },
   scale: {
     mode: Phaser.Scale.RESIZE,
     parent: 'game',

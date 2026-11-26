@@ -35,7 +35,7 @@ export default class Hub extends Phaser.Scene {
     const focus =
       this.nodes.find((n) => n.design.id === this.focusId && n.unlocked) ||
       playable.find((n) => !n.complete) ||
-      playable[playable.length - 1];
+      playable[0]; // everything done: start a replay from the top
     this.selected = focus.index;
 
     this.layer = this.add.container(0, 0);

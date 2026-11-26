@@ -1,0 +1,15 @@
+# Play-test scripts
+
+Automated play-throughs with Playwright. They drive the built game like a player
+(keyboard at 1280×720, touch controls at 360×640) and check the rules in CLAUDE.md:
+every item reachable and on the SummaryCard, 16px minimum text, checkpoint respawn,
+"Skip level" after two failures, pause on blur, no console errors.
+
+```bash
+pip install playwright && playwright install chromium
+npm run build && npx vite preview --port 4173 &
+python3 scripts/playtest/skeleton.py     # hub, summary cards, debrief, persistence
+python3 scripts/playtest/background.py   # level 1 bot, keyboard + touch + failure run
+```
+
+Screenshots go to `$SHOTS` (default `/tmp/playtest-shots`).
