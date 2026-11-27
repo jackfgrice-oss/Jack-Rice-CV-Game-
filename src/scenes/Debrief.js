@@ -68,7 +68,6 @@ export default class Debrief extends Phaser.Scene {
         el(
           'header',
           { class: 'cv-header' },
-          el('img', { src: `${import.meta.env.BASE_URL}assets/brand/helmet_64.png`, alt: '' }),
           el(
             'h1',
             { id: 'debrief-name', tabindex: '-1' },

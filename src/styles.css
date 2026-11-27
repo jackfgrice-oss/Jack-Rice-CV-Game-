@@ -526,16 +526,8 @@ body.touch .pxbtn-hint {
 
 .cv-header {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 4px 16px;
+  gap: 4px;
   align-items: start;
-}
-
-.cv-header img {
-  width: 64px;
-  height: 64px;
-  image-rendering: pixelated;
-  grid-row: span 4;
 }
 
 .page h1 {
