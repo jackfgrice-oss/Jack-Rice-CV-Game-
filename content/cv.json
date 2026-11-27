@@ -344,7 +344,7 @@
             "id": "travel",
             "title": "Travel & Readiness",
             "summary": "Based in West London and able to work from the office five days a week. Available for frequent travel to any country required.",
-            "evidence": [{ "item": "partner-assurance" }, { "item": "adventurous-training" }, { "item": "international" }],
+            "evidence": [{ "item": "partner-assurance" }],
             "skills": []
           }
         ]

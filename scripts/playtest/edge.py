@@ -475,8 +475,10 @@ def test_mission_ops(p):
     check(focused == "mops-title", f"mission ops: focus on {focused!r}, not the heading")
     areas = page.locator(".mops-toc a").count()
     page.locator(".mops-toc a").last.click(); page.wait_for_timeout(200)
-    jump = page.evaluate("() => { const a = document.querySelectorAll('.mops-area'); return Math.round(a[a.length - 1].getBoundingClientRect().top); }")
-    check(abs(jump) < 40 and page.evaluate(hash_) == "#mission-operations", f"mission ops: contents link left the area at {jump}px / hash {page.evaluate(hash_)!r}")
+    # the last area is at the top, or as near as the end of the page allows
+    jump, at_end = page.evaluate("""() => { const a = document.querySelectorAll('.mops-area'), m = document.querySelector('.mops');
+      return [Math.round(a[a.length - 1].getBoundingClientRect().top), m.scrollTop + m.clientHeight >= m.scrollHeight - 2]; }""")
+    check((abs(jump) < 40 or (at_end and 0 <= jump < 720)) and page.evaluate(hash_) == "#mission-operations", f"mission ops: contents link left the area at {jump}px / hash {page.evaluate(hash_)!r}")
     page.screenshot(path=f"{SHOTS}/edge-mops-desktop-end.png")
     page.locator(".mops-back").first.click(); page.wait_for_function("() => window.__game.scene.isActive('Debrief')", timeout=3000)
     after = page.evaluate(hash_)
