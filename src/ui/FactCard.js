@@ -63,6 +63,13 @@ export function openFactCard({ scene, eyebrow, title, subtitle, body, quote, sta
   // Close on a tap anywhere, but not at the end of a scroll or drag (long
   // cards scroll on phones). Ignore the tap that opened the card: listen
   // from the next frame.
+  //
+  // Close on `click`, the last event of a tap, not on `pointerup`: removing
+  // the card at pointerup sent the tap's `touchend` to a detached element, so
+  // Phaser (which hears touchend on window) never saw the finger lift. On an
+  // iPhone that left its touch pointer stuck and every later canvas tap (map
+  // pins, sprint notes, ops trays) was ignored. Phones also send no click
+  // after a scroll, or for a tap that stops a fling.
   let down = null;
   const scroller = overlay.querySelector('.card-body');
   requestAnimationFrame(() => {
@@ -70,10 +77,12 @@ export function openFactCard({ scene, eyebrow, title, subtitle, body, quote, sta
     overlay.addEventListener('pointerdown', (e) => {
       down = { x: e.clientX, y: e.clientY, scroll: scroller.scrollTop };
     });
-    overlay.addEventListener('pointerup', (e) => {
+    overlay.addEventListener('click', (e) => {
+      // a click with no pointer (keyboard, screen reader) on the continue button
+      const assistive = !down && e.detail === 0 && e.target.closest('.continue-hint');
       const tap = down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 12 && scroller.scrollTop === down.scroll;
       down = null;
-      if (!tap) return;
+      if (!tap && !assistive) return;
       e.preventDefault();
       close();
     });

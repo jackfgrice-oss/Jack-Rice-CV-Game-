@@ -13,6 +13,11 @@
 - Hub: a double tap starts a level once; a locked pin explains itself on phones.
 - Football on touch: switching STICK / D-PAD repeatedly leaves one control
   and correct button clearance after a resize.
+- iPhone taps (each touch gets a new id, as on iOS): after a card is closed
+  with a tap, map pins and sprint notes still respond; a finger left on the
+  joystick when a level is torn down does not lock the map either.
+- Touch scrolling: summary cards and the CV page scroll under a finger drag,
+  and a drag on a card does not close it.
 """
 import json
 import os
@@ -245,9 +250,115 @@ def test_controls_toggle(p):
     finish("controls", b, errs)
 
 
+class IPhoneTouch:
+    """Touches through CDP with a fresh id each time: iOS never reuses touch
+    ids, Chromium does, and that difference hid the stuck-pointer bug."""
+    def __init__(self, ctx, page):
+        self.cdp, self.page, self.id = ctx.new_cdp_session(page), page, 1000
+
+    def start(self, x, y):
+        self.id += 7
+        self.cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y, "id": self.id}]})
+
+    def end(self):
+        self.cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+
+    def tap(self, x, y):
+        self.start(x, y); self.page.wait_for_timeout(50); self.end(); self.page.wait_for_timeout(80)
+
+    def drag(self, x, y, dy):
+        self.start(x, y)
+        for k in range(1, 11):
+            self.cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x, "y": y + k * dy / 10, "id": self.id}]})
+            self.page.wait_for_timeout(16)
+        self.end(); self.page.wait_for_timeout(400)
+
+
+PIN_XY = """(i) => { const h = window.__game.scene.getScene('Hub'); const p = h.nodes[i].pin; const c = document.querySelector('canvas').getBoundingClientRect();
+  const z = c.width / 480; return [c.left + p.x * z, c.top + (p.y - 6) * z]; }"""
+STUCK = "() => window.__game.input.pointers.filter(p => p.id > 0 && (p.active || p.isDown)).length"
+ACTIVE = "() => window.__game.scene.getScenes(true).map(s => s.scene.key)"
+
+
+def test_iphone_taps(p):
+    b, page, errs = page_for(p, viewport={"width": 844, "height": 390}, touch=True)
+    t = IPhoneTouch(page.context, page)
+    t.tap(*page.evaluate(PIN_XY, 0)); page.wait_for_function("() => window.__game.scene.isActive('Background')"); page.wait_for_timeout(500)
+    page.evaluate("() => { const s = window.__game.scene.getScene('Background'); s.collect(s.keys[0]); }"); page.wait_for_timeout(250)
+    box = page.locator(".overlay-fact .card").bounding_box(); t.tap(box["x"] + box["width"] / 2, box["y"] + 40); page.wait_for_timeout(150)
+    check(page.locator(".overlay-fact").count() == 0, "iphone: a tap did not close the card")
+    stuck = page.evaluate(STUCK)
+    check(stuck == 0, f"iphone: {stuck} touch pointer(s) stuck after closing a card with a tap")
+    page.evaluate("() => window.__game.scene.getScene('Background').finish()"); page.wait_for_selector(".card-footer .btn"); page.wait_for_timeout(250)
+    bt = page.locator(".card-footer .btn").bounding_box(); t.tap(bt["x"] + bt["width"] / 2, bt["y"] + bt["height"] / 2)
+    page.wait_for_function("() => window.__game.scene.isActive('Hub')"); page.wait_for_timeout(600)
+    t.tap(*page.evaluate(PIN_XY, 1)); page.wait_for_timeout(700)
+    first = page.evaluate(ACTIVE)
+    print(f"  iphone: after closing a card by tap, one tap on the next pin -> {first}")
+    check(first == ["Football"], f"iphone: the next pin did not start its level ({first})")
+    # a finger still on the joystick when the level is torn down (Skip to CV)
+    page.wait_for_timeout(300)
+    zone = page.locator(".stick-zone").bounding_box()
+    t.start(zone["x"] + 60, zone["y"] + zone["height"] / 2); page.wait_for_timeout(80)
+    page.evaluate("() => document.getElementById('skip').click()"); page.wait_for_selector(".debrief"); page.wait_for_timeout(100)
+    t.end(); page.wait_for_timeout(150)
+    stuck = page.evaluate(STUCK)
+    page.evaluate("() => document.getElementById('skip').click()"); page.wait_for_function("() => window.__game.scene.isActive('Hub')"); page.wait_for_timeout(600)
+    t.tap(*page.evaluate(PIN_XY, 1)); page.wait_for_timeout(700)
+    after = page.evaluate(ACTIVE)
+    print(f"  iphone: finger on the joystick through Skip to CV -> stuck pointers {stuck}, next pin tap -> {after}")
+    check(stuck == 0 and after == ["Football"], f"iphone: joystick held through teardown left the map dead ({stuck} stuck, {after})")
+    finish("iphone taps", b, errs)
+
+
+def test_iphone_notes(p):
+    b, page, errs = page_for(p, viewport={"width": 844, "height": 390}, touch=True, progress=ALL_DONE)
+    t = IPhoneTouch(page.context, page)
+    enter(page, 3)
+    box = page.locator(".overlay-fact .card").bounding_box(); t.tap(box["x"] + box["width"] / 2, box["y"] + 40); page.wait_for_timeout(300)
+    check(page.locator(".overlay-fact").count() == 0, "iphone notes: a tap did not close the How-to card")
+    under = page.evaluate("() => window.__game.scene.getScene('PA').tickets.filter(t => t.col > 0 || t.dragging || t.node.depth !== 10).map(t => t.index)")
+    check(not under, f"iphone notes: the tap on the card also pressed notes underneath it ({under})")
+    note = page.evaluate("""() => { const s = window.__game.scene.getScene('PA'); const c = document.querySelector('canvas').getBoundingClientRect(); const z = c.width / 480;
+      const n = s.tickets.find(t => t.col === 0 && t.node.visible && !t.blocked); return { i: n.index, x: c.left + (n.node.x + 12) * z, y: c.top + (n.node.y + 9) * z }; }""")
+    t.tap(note["x"], note["y"]); page.wait_for_timeout(400)
+    moved = page.evaluate("() => window.__game.scene.getScene('PA').tickets.filter(t => t.col > 0).map(t => t.index)")
+    print(f"  iphone notes: after closing the How-to by tap, tapping note {note['i']} moved {moved}")
+    check(moved == [note["i"]], f"iphone notes: tapping note {note['i']} moved {moved}")
+    # every corner of a note is its own tap target (the hit area used to sit half a note up-left)
+    corners = page.evaluate("""() => { const s = window.__game.scene.getScene('PA'); const c = document.querySelector('canvas').getBoundingClientRect(); const z = c.width / 480;
+      const W = s.L.note.w, H = s.L.note.h, out = [];
+      for (const t of s.tickets.filter(t => t.node.visible)) for (const [fx, fy] of [[0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9], [0.5, 0.5]]) {
+        const sx = t.node.x + W * fx, sy = t.node.y + H * fy;
+        const hits = s.input.manager.hitTest({ x: sx, y: sy }, s.tickets.map(u => u.node), s.cameras.main, []);
+        out.push([t.index, fx, fy, hits.map(h => s.tickets.find(u => u.node === h).index)]); }
+      return out; }""")
+    wrong = [(i, fx, fy, h) for i, fx, fy, h in corners if i not in h]
+    print(f"  iphone notes: {len(corners) - len(wrong)}/{len(corners)} note corners and centres hit their own note")
+    check(not wrong, f"iphone notes: taps miss their note at {wrong[:4]}")
+    finish("iphone notes", b, errs)
+
+
+def test_touch_scroll(p):
+    b, page, errs = page_for(p, viewport={"width": 667, "height": 375}, touch=True, progress=ALL_DONE)
+    t = IPhoneTouch(page.context, page)
+    enter(page, 3)
+    page.evaluate("() => { const s = window.__game.scene.getScene('PA'); s.activeCard?.discard(); s.finish(); }"); page.wait_for_timeout(400)
+    for label, sel in (("summary card", ".overlay .card-body"), ("CV page", ".page")):
+        if label == "CV page":
+            page.evaluate("() => document.getElementById('skip').click()"); page.wait_for_selector(".debrief"); page.wait_for_timeout(300)
+        box = page.locator(sel).first.bounding_box()
+        t.drag(box["x"] + box["width"] / 2, box["y"] + box["height"] * 0.75, -150)
+        top = page.locator(sel).first.evaluate("e => e.scrollTop")
+        print(f"  touch scroll: {label} scrollTop after a drag = {top}")
+        check(top > 50, f"touch scroll: {label} did not scroll under a finger ({top})")
+    finish("touch scroll", b, errs)
+
+
 with sync_playwright() as p:
     for t in (test_replay, test_rain_sound, test_card_after_finish, test_focus, test_portrait, test_reduced_motion,
-              test_blocked_storage, test_resize, test_hub, test_controls_toggle):
+              test_blocked_storage, test_resize, test_hub, test_controls_toggle, test_iphone_taps, test_iphone_notes,
+              test_touch_scroll):
         print(t.__name__)
         try:
             t(p)

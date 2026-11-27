@@ -165,8 +165,12 @@ export default class PA extends BaseLevel {
     const blocker = this.add.image(16, -4, 'blocker').setOrigin(0, 0).setVisible(false);
     const tick = this.add.image(15, 10, 'tick').setOrigin(0, 0).setVisible(false);
     const node = this.add.container(0, 0, [note, blocker, tick]).setDepth(10);
-    node.setSize(this.L.note.w, this.L.note.h).setInteractive({
-      hitArea: new Phaser.Geom.Rectangle(-6, -6, this.L.note.w + 12, this.L.note.h + 12),
+    // Phaser hit-tests a container as if its origin were its centre, but the
+    // note is drawn from its top-left: shift the hit area by half a note so the
+    // tap target (6px larger all round) sits on the note, not up and to the left
+    const { w: nw, h: nh } = this.L.note;
+    node.setSize(nw, nh).setInteractive({
+      hitArea: new Phaser.Geom.Rectangle(nw / 2 - 6, nh / 2 - 6, nw + 12, nh + 12),
       hitAreaCallback: Phaser.Geom.Rectangle.Contains,
       draggable: true,
       useHandCursor: true,
@@ -181,7 +185,8 @@ export default class PA extends BaseLevel {
       t.dragging = true;
       node.setDepth(50);
     });
-    node.on('drag', (_p, x, y) => node.setPosition(Math.round(x - this.L.note.w / 2), Math.round(y - this.L.note.h / 2)));
+    // x, y keep the grab offset, so the note stays put under the finger
+    node.on('drag', (_p, x, y) => node.setPosition(Math.round(x), Math.round(y)));
     node.on('dragend', (pointer) => {
       const col = this.columnAt(pointer.x);
       if (col > t.col) this.moveTo(t, col);

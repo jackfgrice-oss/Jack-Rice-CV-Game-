@@ -7,6 +7,7 @@ import { STAGE, UI, PALETTES, HUB_LETTERBOX } from './config.js';
 import { initSkipButton } from './ui/SkipButton.js';
 import { initStage, setLetterbox } from './ui/stage.js';
 import { isRaining } from './audio.js';
+import { guardTouchPointers, canvasOnlyTouches } from './ui/touchGuard.js';
 import Boot from './scenes/Boot.js';
 import Hub from './scenes/Hub.js';
 import Background from './scenes/Background.js';
@@ -46,6 +47,9 @@ initStage(game);
 initSkipButton(game);
 
 // ?debug exposes the game object for automated testing.
+guardTouchPointers(game);
+canvasOnlyTouches(game);
+
 if (new URLSearchParams(window.location.search).has('debug')) {
   window.__game = game;
   window.__audio = { isRaining };

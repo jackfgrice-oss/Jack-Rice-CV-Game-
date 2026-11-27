@@ -49,15 +49,18 @@ body {
   image-rendering: crisp-edges;
 }
 
+/* An anchor that takes no space: everything inside is position: fixed and
+   places itself against the screen. It must not be a full-screen layer with
+   pointer-events: none re-enabled on its children: iOS Safari will not scroll
+   a box inside such a layer (WebKit bugs 183870, 227105), which froze the
+   cards and the CV page on iPhones. */
 #ui {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
   z-index: 10;
-  pointer-events: none;
-}
-
-#ui > * {
-  pointer-events: auto;
 }
 
 h1,
@@ -170,6 +173,12 @@ a:focus-visible,
 
 /* Touch devices: the hint hides (the on-screen buttons replace it) and the
    button group clears the d-pad. */
+/* iOS Safari only sends click (which closes a FactCard) to elements it
+   considers clickable; a pointer cursor marks them */
+body.touch .overlay-fact {
+  cursor: pointer;
+}
+
 body.touch #hint:not(.touch-ok) {
   display: none;
 }
@@ -511,6 +520,7 @@ body.touch .pxbtn-hint {
   inset: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   background: var(--ui-paper);
   color: var(--ui-ink);
   user-select: text;
