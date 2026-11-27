@@ -21,6 +21,7 @@ import military_level  # noqa: E402
 import pa_level  # noqa: E402
 import hub_map  # noqa: E402
 import icons  # noqa: E402
+import title_screen  # noqa: E402
 
 OUT = ROOT / 'public' / 'assets' / 'gen'
 OUT.mkdir(parents=True, exist_ok=True)
@@ -62,6 +63,9 @@ for name in ('pa_office', 'note_y', 'note_p', 'note_b', 'note_g', 'blocker', 'ti
     manifest['images'][name] = f'gen/{name}.png'
 hub_map.build(OUT)
 icons.build(OUT)
+title_screen.build(OUT)
+for name in ('title_ground', 'title_far', 'title_ridge', 'title_clouds'):
+    manifest['images'][name] = f'gen/{name}.png'
 manifest['images']['icon_star'] = 'gen/icon_star.png'
 manifest['images']['hub_map'] = 'gen/hub_map.png'
 manifest['levels'] = {'background': 'gen/background.json', 'football': 'gen/football.json', 'military': 'gen/military.json', 'pa': 'gen/pa.json'}

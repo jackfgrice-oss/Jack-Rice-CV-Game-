@@ -113,6 +113,28 @@ a:focus-visible,
   filter: brightness(1.12);
 }
 
+/* Title screen: an invisible button over the canvas prompt ("Why <name>?"),
+   placed in stage pixels (--x, --y, --w, --h set by the Title scene). */
+.title-cta {
+  position: fixed;
+  z-index: 15;
+  left: calc(var(--stage-x) + var(--x) * var(--zoom) * 1px);
+  top: calc(var(--stage-y) + var(--y) * var(--zoom) * 1px);
+  width: calc(var(--w) * var(--zoom) * 1px);
+  height: calc(var(--h) * var(--zoom) * 1px);
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.title-cta:focus-visible {
+  outline: 3px solid var(--ui-ink);
+  outline-offset: 2px;
+}
+
 .pxbtn[hidden] {
   display: none;
 }

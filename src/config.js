@@ -101,3 +101,11 @@ export const LEVEL_DESIGN = [
 ];
 
 export const HUB_LETTERBOX = PALETTES['Hub map'].sea_dk;
+
+// Title screen wording (Jack's, for the role this version of the game is for).
+// Change it here to retarget the game; {name} is filled from cv.json meta.name.
+export const TITLE_SCREEN = {
+  title: 'Defence AI Scaleup',
+  subtitle: 'Mission Operations',
+  prompt: 'Why {name}?',
+};

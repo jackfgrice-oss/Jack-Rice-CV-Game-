@@ -43,7 +43,7 @@ def launch(p, viewport, touch):
 
 
 def goto_military(page):
-    page.goto(BASE + "?reset&debug")
+    page.goto(BASE + "?reset&debug&map")
     page.wait_for_function("() => window.__game && window.__game.scene.isActive('Hub')"); page.wait_for_timeout(300)
     for scene in ("Background", "Football"):
         page.evaluate("(k) => window.__game.scene.getScene('Hub').scene.start(k)", scene)

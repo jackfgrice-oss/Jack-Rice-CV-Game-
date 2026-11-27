@@ -18,6 +18,11 @@
   joystick when a level is torn down does not lock the map either.
 - Touch scrolling: summary cards (one scroll box at least 60% of a phone's
   height, Continue pinned) and the CV page scroll under a finger drag.
+- Title screen: shows first (pages here load with ?map), "Why <name>?" takes
+  its name from cv.json, an iPhone tap on it opens the map and the next tap
+  on a pin still works, Enter/Space start it, Skip to CV works from it, Jack's
+  outfit follows the stage under his feet, and the prompt stays clear of the
+  corner buttons on phones.
 """
 import json
 import os
@@ -48,7 +53,7 @@ def page_for(p, viewport=None, touch=False, reduced=False, progress=None, block_
     page = ctx.new_page(); errs = []
     page.on("console", lambda m: errs.append(f"console.{m.type}: {m.text}") if m.type in ("error", "warning") and "GPU stall" not in m.text else None)
     page.on("pageerror", lambda e: errs.append(f"pageerror: {e}"))
-    page.goto(BASE + "?debug")
+    page.goto(BASE + "?debug&map")  # straight to the map; test_title covers the title screen
     page.wait_for_function("() => window.__game && window.__game.scene.isActive('Hub')"); page.wait_for_timeout(400)
     return b, page, errs
 
@@ -358,10 +363,67 @@ def test_touch_scroll(p):
     finish("touch scroll", b, errs)
 
 
+def test_title(p):
+    import json as _json
+    name = _json.load(open(os.path.join(os.path.dirname(__file__), '..', '..', 'content', 'cv.json')))['meta']['name']
+    title_url = BASE + "?debug&reset"
+    for vp in ({"width": 844, "height": 390}, {"width": 568, "height": 320}):
+        b = p.chromium.launch(args=["--no-sandbox"])
+        ctx = b.new_context(viewport=vp, device_scale_factor=2, is_mobile=True, has_touch=True)
+        page = ctx.new_page(); errs = []
+        page.on("pageerror", lambda e: errs.append(f"pageerror: {e}"))
+        page.on("console", lambda m: errs.append(f"console.{m.type}: {m.text}") if m.type == "error" else None)
+        page.goto(title_url); page.wait_for_function("() => window.__game && window.__game.scene.isActive('Title')"); page.wait_for_timeout(600)
+        info = page.evaluate("""() => { const r = (e) => e.getBoundingClientRect(); const b = r(document.querySelector('.title-cta')), g = r(document.querySelector('.stage-left'));
+          return { label: document.querySelector('.title-cta').textContent, h1: (document.querySelector('h1.sr-only') || {}).textContent,
+                   overlap: !(g.right <= b.left || g.left >= b.right || g.bottom <= b.top || g.top >= b.bottom), btn: [b.left, b.top, b.width, b.height] }; }""")
+        check(info["label"] == f"Why {name}?", f"title {vp['width']}: prompt reads {info['label']!r}")
+        check(bool(info["h1"]), f"title {vp['width']}: no heading for screen readers")
+        check(not info["overlap"], f"title {vp['width']}: the prompt overlaps the Skip/sound buttons")
+        check(info["btn"][3] >= 44, f"title {vp['width']}: prompt tap target only {info['btn'][3]}px tall")
+        # Jack's outfit follows the stage under his feet
+        outfits = page.evaluate("""() => { const s = window.__game.scene.getScene('Title'); const out = [];
+          for (const k of [0, 1, 2, 3]) { s.walked = s.dist = k * s.layout.stageWidth + 10; s.scroll(0); out.push([s.stage, s.jack.texture.key]); }
+          s.walked = s.dist = 0; s.scroll(0); return out; }""")
+        want = [["background", "jack_casual"], ["football", "jack_football"], ["military", "jack_military"], ["pa", "jack_suit"]]
+        check(outfits == want, f"title {vp['width']}: outfits by stage {outfits}")
+        t = IPhoneTouch(ctx, page)
+        x, y, w, h = info["btn"]
+        t.tap(x + w / 2, y + h / 2)
+        page.wait_for_function("() => window.__game.scene.isActive('Hub')", timeout=3000); page.wait_for_timeout(600)
+        stuck = page.evaluate(STUCK)
+        t.tap(*page.evaluate(PIN_XY, 0)); page.wait_for_timeout(800)
+        after = page.evaluate(ACTIVE)
+        print(f"  title {vp['width']}x{vp['height']}: prompt {info['label']!r}, outfits ok={outfits == want}, tap -> map, stuck={stuck}, first pin tap -> {after}")
+        check(stuck == 0 and after == ["Background"], f"title {vp['width']}: after the title, the first pin tap gave {after} (stuck {stuck})")
+        if vp["width"] == 844: page.screenshot(path=f"{SHOTS}/edge-title-phone.png")
+        finish(f"title {vp['width']}", b, errs)
+    # keyboard on desktop, Skip to CV from the title, reduced motion
+    for reduced in (False, True):
+        b = p.chromium.launch(args=["--no-sandbox"])
+        ctx = b.new_context(viewport={"width": 1280, "height": 720}, reduced_motion="reduce" if reduced else "no-preference")
+        page = ctx.new_page(); errs = []
+        page.on("pageerror", lambda e: errs.append(f"pageerror: {e}"))
+        page.goto(title_url); page.wait_for_function("() => window.__game && window.__game.scene.isActive('Title')"); page.wait_for_timeout(500)
+        if not reduced:
+            page.click("#skip"); page.wait_for_function("() => window.__game.scene.isActive('Debrief')", timeout=3000)
+            page.click("#skip"); page.wait_for_function("() => window.__game.scene.isActive('Hub')", timeout=3000)
+            page.goto(title_url); page.wait_for_function("() => window.__game && window.__game.scene.isActive('Title')"); page.wait_for_timeout(500)
+        page.keyboard.press("Space" if reduced else "Enter")
+        try:
+            page.wait_for_function("() => window.__game.scene.isActive('Hub')", timeout=3000); ok = True
+        except Exception:
+            ok = False
+        print(f"  title desktop{' (reduced motion)' if reduced else ''}: {'Space' if reduced else 'Enter'} -> map {ok}" + ("" if reduced else ", Skip to CV -> CV page -> map ok"))
+        check(ok, f"title desktop: {'Space' if reduced else 'Enter'} did not open the map")
+        if not reduced: page.screenshot(path=f"{SHOTS}/edge-title-desktop.png")
+        finish("title desktop", b, errs)
+
+
 with sync_playwright() as p:
     for t in (test_replay, test_rain_sound, test_card_after_finish, test_focus, test_portrait, test_reduced_motion,
               test_blocked_storage, test_resize, test_hub, test_controls_toggle, test_iphone_taps, test_iphone_notes,
-              test_touch_scroll):
+              test_touch_scroll, test_title):
         print(t.__name__)
         try:
             t(p)

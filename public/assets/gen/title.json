@@ -1,0 +1,13 @@
+{
+ "stageWidth": 480,
+ "groundWidth": 1920,
+ "groundTop": 66,
+ "farFactor": 0.8,
+ "ridgeFactor": 0.25,
+ "stages": [
+  "background",
+  "football",
+  "military",
+  "pa"
+ ]
+}

@@ -44,7 +44,8 @@ export default class Boot extends Phaser.Scene {
       .catch(() => {})
       .then(() => {
         document.getElementById('splash')?.remove();
-        this.scene.start('Hub');
+        // ?map starts on the map (testing, or a direct link past the title screen)
+        this.scene.start(url.searchParams.has('map') ? 'Hub' : 'Title');
       });
   }
 

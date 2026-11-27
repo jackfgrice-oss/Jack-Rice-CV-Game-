@@ -30,7 +30,7 @@ def launch(p, viewport, touch):
     return b, page, errs
 
 def start_level(page):
-    page.goto(BASE + "?reset&debug")
+    page.goto(BASE + "?reset&debug&map")
     page.wait_for_function("() => window.__game && window.__game.scene.getScenes(true).some(s => s.scene.key === 'Hub')")
     page.wait_for_timeout(300)
 
@@ -168,7 +168,7 @@ def run_fail(p):
 def run_portrait(p):
     # A portrait phone gets the rotate prompt and the game sleeps; Skip to CV still works.
     b, page, errs = launch(p, {"width": 360, "height": 640}, True)
-    page.goto(BASE + "?reset&debug"); page.wait_for_timeout(1500)
+    page.goto(BASE + "?reset&debug&map"); page.wait_for_timeout(1500)
     prompt = page.locator(".rotate").count()
     page.click("#skip"); page.wait_for_timeout(500)
     debrief = page.locator(".debrief").count()

@@ -12,6 +12,7 @@ Every asset in `public/assets/` is listed here with its source and licence.
 | `gen/mil_map.png`, `gen/mil_ops.png`, `gen/rain_*.png` | Military map, ops room and rain tiles | Original, `scripts/sprites/military_level.py` (ported from `docs/art/source/scene_military.py` and `scene_opsroom.py`) | © Jack Rice |
 | `gen/icon_star.png`, `gen/favicon_{16,32}.png` | Gold star in every card's title bar, and the browser tab icon | Original, `scripts/sprites/icons.py` | © Jack Rice |
 | `gen/hub_map.png` | Hub map of the UK and northern Europe | Original, `scripts/sprites/hub_map.py` | © Jack Rice |
+| `gen/title_ground.png`, `gen/title_far.png`, `gen/title_ridge.png`, `gen/title_clouds.png` | Title screen scenery (four stages, scrolling) | Original, `scripts/sprites/title_screen.py` (layout after an example screen Jack supplied; no art copied) | © Jack Rice |
 | `gen/pa_office.png`, `gen/note_*.png`, `gen/blocker.png`, `gen/tick.png`, `gen/badge_*.png` | PA office, sticky notes and badges | Original, `scripts/sprites/pa_level.py` (ported from `docs/art/source/scene_pa.py`) | © Jack Rice |
 
 Sound effects are synthesised at runtime in `src/audio.js` (no audio files).

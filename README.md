@@ -34,6 +34,7 @@ The workflow reads the site's path from GitHub, so a renamed repo or a custom do
 ## Useful URL flags
 
 - `?reset` clears saved progress.
+- `?map` skips the title screen and opens on the map (the play-test bots use it).
 - `?debug` exposes `window.__game` (and `window.__audio`) for automated testing.
 
 ## Play-test bots
@@ -43,7 +44,8 @@ Python 3 + Playwright, against `npm run preview` (port 4173): `scripts/playtest/
 ## Where things live
 
 - `content/cv.json` is the only source of CV text. Scenes read it through `src/data/cv.js`.
-- `src/config.js` holds the palette, timings and level design (cv.json ids only).
+- `src/config.js` holds the palette, timings and level design (cv.json ids only), and `TITLE_SCREEN`: the title screen's wording. Edit it to retarget the game for another role; `{name}` in the prompt is filled from cv.json.
+- The title screen (`src/scenes/Title.js`) is a side-scrolling day scene: Jack walks through the four stages in level order (campus, football ground, Welsh hills, London), changing outfit at each numbered sign. "Why <name>?" opens the map (tap, click, Space or Enter); its canvas text has an invisible HTML button over it for taps, keyboard and screen readers.
 - `src/data/validate.js` is shared by the prebuild check and the Boot scene.
 - Text-heavy UI (SummaryCard, Debrief, Skip to CV) is HTML layered over the canvas, so it stays selectable and at full size on phones.
 - Touch controls (`src/ui/TouchControls.js`): a d-pad, or a floating analogue joystick that appears under the thumb anywhere in the left half of the screen. Football uses the joystick by default; the STICK / D-PAD button beside the sound toggle switches, and the choice is remembered.
@@ -53,11 +55,11 @@ Python 3 + Playwright, against `npm run preview` (port 4173): `scripts/playtest/
 
 ## Art kit
 
-`npm run sprites` (Python 3 + Pillow) regenerates `public/assets/gen/`: Jack's animation sheets in all four outfits, the top-down players in each kit, the soldiers, and the Background level's parallax layers, pickup icons and `background.json` layout. Colours come from `docs/art/art-spec.json`; the pixel maps are in `scripts/sprites/`. The output is committed, so `npm run build` needs no Python.
+`npm run sprites` (Python 3 + Pillow) regenerates `public/assets/gen/`: Jack's animation sheets in all four outfits, the top-down players in each kit, the soldiers, the Background level's parallax layers, pickup icons and `background.json` layout, and the title screen's looping scenery (`title_*.png`, `title.json`, from `scripts/sprites/title_screen.py`). Colours come from `docs/art/art-spec.json`; the pixel maps are in `scripts/sprites/`. The output is committed, so `npm run build` needs no Python.
 
 ## Status
 
-Phases 2–4 are done: art kit and all four levels with final art.
+Phases 2–4 are done: art kit and all four levels with final art. The game opens on a title screen; the map follows.
 
 - 480×270 stage with integer zoom where possible, letterboxed in the level's darkest colour. Portrait phones get a rotate prompt; the HTML cards and Debrief work in either orientation.
 - `src/scenes/BaseLevel.js` holds the shared level behaviour: collected keys and HUD bar, FactCards that pause play, checkpoint respawn with "Skip level" after two failures in a row, pause on blur, and the SummaryCard.

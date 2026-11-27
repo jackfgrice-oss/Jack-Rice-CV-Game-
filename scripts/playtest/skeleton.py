@@ -70,7 +70,7 @@ def run(p, name, ctx_args, touch):
     errs = []
     page.on("console", lambda m: errs.append(f"console.{m.type}: {m.text}") if m.type in ("error", "warning") else None)
     page.on("pageerror", lambda e: errs.append(f"pageerror: {e}"))
-    page.goto(BASE + "?reset&debug"); wait_scene(page, "Hub")
+    page.goto(BASE + "?reset&debug&map"); wait_scene(page, "Hub")
     page.screenshot(path=f"{SHOTS}/{name}-1-hub.png")
     for i, lid in enumerate(LEVELS):
         open_level(page, i, touch)
@@ -111,7 +111,7 @@ def run(p, name, ctx_args, touch):
     page.click("#skip"); wait_scene(page, "Hub")
     page.screenshot(path=f"{SHOTS}/{name}-6-hub-complete.png")
     # persisted after reload
-    page.goto(BASE + "?debug"); wait_scene(page, "Hub")
+    page.goto(BASE + "?debug&map"); wait_scene(page, "Hub")
     done = page.evaluate("() => window.__game.scene.getScene('Hub').nodes.filter(n => n.complete).length")
     if done != 4: problems.append(f"{name}: progress not persisted ({done}/4)")
     # Skip to CV from inside a level, overlay must be removed
@@ -133,7 +133,7 @@ def run_no_storage(p):
     page = ctx.new_page(); errs = []
     page.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
     page.on("pageerror", lambda e: errs.append(str(e)))
-    page.goto(BASE + "?debug"); wait_scene(page, "Hub")
+    page.goto(BASE + "?debug&map"); wait_scene(page, "Hub")
     page.keyboard.press("Space"); page.wait_for_function("() => window.__game.scene.isActive('Background')"); page.wait_for_timeout(300)
     page.evaluate("() => window.__game.scene.getScene('Background').finish()"); page.wait_for_selector(".card-header"); page.click(".card-footer .btn"); wait_scene(page, "Hub")
     unlocked = page.evaluate("() => window.__game.scene.getScene('Hub').nodes.filter(n => n.unlocked).length")

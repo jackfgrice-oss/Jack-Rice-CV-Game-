@@ -15,7 +15,8 @@ python3 scripts/playtest/military.py     # level 3 bot, keyboard + touch, rain a
 python3 scripts/playtest/pa.py           # level 4 bot, mouse + touch + sprint-timeout + How-to check
 python3 scripts/playtest/edge.py         # replays, sound after leaving, late cards, focus/rotation, reduced motion,
                                          # blocked storage, resizing, Hub double taps, STICK/D-PAD toggling,
-                                         # iPhone-style taps (new touch id each time), touch scrolling
+                                         # iPhone-style taps (new touch id each time), touch scrolling,
+                                         # the title screen (prompt, outfits by stage, tap/Enter/Space to the map)
 ```
 
 Screenshots go to `$SHOTS` (default `/tmp/playtest-shots`).
@@ -26,3 +27,6 @@ new id). `edge.py` drives touches through CDP with fresh ids and real drags; use
 that pattern (`IPhoneTouch`) for anything touch-related. CDP's
 `synthesizeScrollGesture` does not scroll in this headless setup, so test
 scrolling with `Input.dispatchTouchEvent` drags.
+
+The game opens on the title screen; every bot except `edge.py`'s title test
+loads with `?map` to start on the map.

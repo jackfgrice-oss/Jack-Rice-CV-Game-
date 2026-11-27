@@ -41,7 +41,7 @@ def launch(p, viewport, touch):
 
 
 def goto_football(page):
-    page.goto(BASE + "?reset&debug")
+    page.goto(BASE + "?reset&debug&map")
     page.wait_for_function("() => window.__game && window.__game.scene.isActive('Hub')"); page.wait_for_timeout(300)
     # finish level 1 through the shared finish() so level 2 is unlocked, then start it
     page.evaluate("() => window.__game.scene.getScene('Hub').scene.start('Background')")

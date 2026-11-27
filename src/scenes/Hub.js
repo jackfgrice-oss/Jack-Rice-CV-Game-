@@ -237,7 +237,9 @@ export default class Hub extends Phaser.Scene {
       return;
     }
     this.jackSprite.play('casual-jump', true);
-    this.cameras.main.fadeOut(200, 22, 20, 28);
+    // fade(..., force): a plain fadeOut is ignored while the map's fade-in runs,
+    // which left a quick first tap waiting forever
+    this.cameras.main.fade(200, 22, 20, 28, true);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.start(node.design.scene));
   }
 

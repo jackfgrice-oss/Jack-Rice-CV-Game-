@@ -9,6 +9,7 @@ import { initStage, setLetterbox } from './ui/stage.js';
 import { isRaining } from './audio.js';
 import { guardTouchPointers, canvasOnlyTouches } from './ui/touchGuard.js';
 import Boot from './scenes/Boot.js';
+import Title from './scenes/Title.js';
 import Hub from './scenes/Hub.js';
 import Background from './scenes/Background.js';
 import Football from './scenes/Football.js';
@@ -40,7 +41,7 @@ const game = new Phaser.Game({
     autoCenter: Phaser.Scale.CENTER_BOTH,
     parent: 'game',
   },
-  scene: [Boot, Hub, Background, Football, Military, PA, Debrief],
+  scene: [Boot, Title, Hub, Background, Football, Military, PA, Debrief],
 });
 
 initStage(game);
