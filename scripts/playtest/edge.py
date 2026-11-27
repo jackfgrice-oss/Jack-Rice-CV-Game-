@@ -16,8 +16,8 @@
 - iPhone taps (each touch gets a new id, as on iOS): after a card is closed
   with a tap, map pins and sprint notes still respond; a finger left on the
   joystick when a level is torn down does not lock the map either.
-- Touch scrolling: summary cards and the CV page scroll under a finger drag,
-  and a drag on a card does not close it.
+- Touch scrolling: summary cards (one scroll box at least 60% of a phone's
+  height, Continue pinned) and the CV page scroll under a finger drag.
 """
 import json
 import os
@@ -344,13 +344,16 @@ def test_touch_scroll(p):
     t = IPhoneTouch(page.context, page)
     enter(page, 3)
     page.evaluate("() => { const s = window.__game.scene.getScene('PA'); s.activeCard?.discard(); s.finish(); }"); page.wait_for_timeout(400)
-    for label, sel in (("summary card", ".overlay .card-body"), ("CV page", ".page")):
+    for label, sel in (("summary card", ".summary-scroll"), ("CV page", ".page")):
         if label == "CV page":
             page.evaluate("() => document.getElementById('skip').click()"); page.wait_for_selector(".debrief"); page.wait_for_timeout(300)
         box = page.locator(sel).first.bounding_box()
         t.drag(box["x"] + box["width"] / 2, box["y"] + box["height"] * 0.75, -150)
         top = page.locator(sel).first.evaluate("e => e.scrollTop")
         print(f"  touch scroll: {label} scrollTop after a drag = {top}")
+        if label == "summary card":
+            h = page.locator(sel).first.evaluate("e => e.clientHeight")
+            check(h >= 0.6 * 375, f"touch scroll: summary scroll area only {h}px tall on a 375px-high phone")
         check(top > 50, f"touch scroll: {label} did not scroll under a finger ({top})")
     finish("touch scroll", b, errs)
 

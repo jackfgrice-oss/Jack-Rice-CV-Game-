@@ -265,6 +265,50 @@ body.touch .pxbtn-hint {
   max-width: 560px;
 }
 
+/* The level summary scrolls as one page (title, header and list together)
+   in a box that fills the screen between the Skip/sound buttons' reserved
+   strips, with Continue pinned to its bottom edge. A scroll box inside the
+   card left about four lines of text on a landscape phone, and a swipe that
+   started on the header scrolled nothing. */
+.summary-scroll {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: max(12px, var(--ui-reserve-top, 0px));
+  bottom: max(12px, var(--ui-reserve-bottom, 0px));
+  display: flex;
+  align-items: flex-start;
+  padding: 0 12px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* margin: auto centres the card when it fits and starts it at the top when not */
+.summary-scroll > .card {
+  max-height: none;
+  margin: auto;
+}
+
+.overlay-summary .card-body {
+  overflow: visible;
+}
+
+.overlay-summary .card-footer {
+  position: sticky;
+  bottom: 0;
+  background: var(--ui-paper);
+  border-top: 1px solid var(--ui-gold);
+  padding-top: 10px;
+}
+
+@media (max-height: 420px) {
+  /* short phone screens: a slimmer pinned bar leaves more lines to read */
+  .overlay-summary .card-footer {
+    padding: 6px 12px;
+  }
+}
+
 .card-title {
   display: flex;
   align-items: center;
