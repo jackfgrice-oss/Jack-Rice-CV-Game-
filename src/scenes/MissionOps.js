@@ -1,14 +1,15 @@
 import Phaser from 'phaser';
 import { UI, HUB_LETTERBOX, ROLE_PAGE } from '../config.js';
 import { setLetterbox } from '../ui/stage.js';
-import { getMeta, getMissionOps, getItem, getItemRole, getRole, getQualification } from '../data/cv.js';
+import { getMeta, getMissionOps, getEvidenceItem, getRole, getQualification } from '../data/cv.js';
 import { setSkipMode, goToScene, setStageUiPlacement, setHint } from '../ui/SkipButton.js';
 import { el, mountForScene } from '../ui/dom.js';
 import { qualificationEntry, headlineStats, roleMetaLine, chipList } from '../ui/cvBlocks.js';
 
 // The Mission Operations page, linked from the CV. Each responsibility and
-// requirement from cv.json missionOps is listed with the CV entries it points
-// at, shown exactly as they read on the CV. #mission-operations opens it.
+// requirement from cv.json missionOps is listed with the entries it points at:
+// CV items, roles and qualifications exactly as they read on the CV, plus
+// missionOps.items (shown on this page only). #mission-operations opens it.
 export default class MissionOps extends Phaser.Scene {
   constructor() {
     super('MissionOps');
@@ -98,7 +99,7 @@ export default class MissionOps extends Phaser.Scene {
                 { class: 'mops-area', id: areaId(a), 'aria-labelledby': `${areaId(a)}-h` },
                 el('h3', { class: 'mops-area-title', id: `${areaId(a)}-h`, tabindex: '-1' }, a.title),
                 el('p', { class: 'mops-summary' }, a.summary),
-                el('p', { class: 'mops-from' }, ROLE_PAGE.fromCv),
+                el('p', { class: 'mops-from' }, ROLE_PAGE.experience),
                 el('ul', { class: 'mops-evidence' }, a.evidence.map(evidence)),
                 a.skills?.length
                   ? [el('p', { class: 'mops-from' }, ROLE_PAGE.skills), chipList(a.skills.map((text) => ({ text })))]
@@ -127,9 +128,8 @@ function evidence(ref) {
       headlineStats(role),
     );
   }
-  const item = getItem(ref.item);
-  const role = getItemRole(ref.item);
-  const source = [role.title, role.org].filter((s) => typeof s === 'string' && s.trim()).join(' · ');
+  const { item, role } = getEvidenceItem(ref.item);
+  const source = role ? [role.title, role.org].filter((s) => typeof s === 'string' && s.trim()).join(' · ') : '';
   return el(
     'li',
     { class: `item item-${item.type}` },
@@ -137,7 +137,7 @@ function evidence(ref) {
     item.type === 'quote'
       ? el('blockquote', { class: 'quote' }, el('p', {}, item.detail))
       : el('p', { class: 'item-detail' }, item.detail),
-    el('p', { class: 'item-source' }, source),
+    source ? el('p', { class: 'item-source' }, source) : null,
   );
 }
 

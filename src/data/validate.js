@@ -286,6 +286,21 @@ function validateMissionOps(cv, err) {
   const items = new Set((cv.roles || []).flatMap((r) => (r.items || []).map((i) => i.id)));
   const roles = new Set((cv.roles || []).map((r) => r.id));
   const quals = new Set((cv.qualifications || []).map((q) => q.id));
+  // missionOps.items: entries shown only on this page, not on the CV.
+  if (mo.items !== undefined) {
+    if (!Array.isArray(mo.items)) err('missionOps.items must be an array');
+    else
+      mo.items.forEach((it, i) => {
+        const w = `missionOps.items[${i}]`;
+        if (!isNonEmpty(it?.id)) err(`${w}.id must be a non-empty string`);
+        else if (items.has(it.id) || roles.has(it.id) || quals.has(it.id)) err(`${w}: id "${it.id}" is already used in cv.json`);
+        else items.add(it.id);
+        if (!ITEM_TYPES.includes(it?.type)) err(`${w}.type must be one of ${ITEM_TYPES.join(', ')}`);
+        if (!isNonEmpty(it?.label)) err(`${w}.label must be a non-empty string`);
+        if (!isNonEmpty(it?.detail)) err(`${w}.detail must be a non-empty string`);
+        if (it?.roleId !== undefined && !roles.has(it.roleId)) err(`${w}: no role with id "${it.roleId}"`);
+      });
+  }
   const skills = new Set(cv.skills || []);
   const kinds = { item: items, role: roles, qualification: quals };
   const ids = new Set();

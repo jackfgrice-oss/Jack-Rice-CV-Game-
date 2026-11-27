@@ -279,6 +279,14 @@
   ],
   "missionOps": {
     "intro": "In defence technology, Mission Operations (MOPs) bridges engineering, business development, and frontline military end users to deploy, test, and sustain autonomous systems, sensors, and command-and-control software in operational environments. Mission Operations personnel translate real-world field needs back into product requirements while ensuring armed forces and partner units can operate new capabilities safely and effectively.",
+    "items": [
+      { "id": "mops-training-packages", "roleId": "army-ops", "type": "responsibility", "label": "Training packages", "detail": "Created training packages for partner forces and internal instructors to enable better mentoring." },
+      { "id": "mops-targeting-sops", "roleId": "army-ops", "type": "achievement", "label": "Targeting SOPs", "detail": "Created and implemented Standard Operating Procedures (SOPs) for the precision targeting platform." },
+      { "id": "mops-instructor", "roleId": "army-ops", "type": "achievement", "label": "Instructor Recommendation", "detail": "Awarded an Instructor Recommendation on the OC Mortars course." },
+      { "id": "mops-infantry", "roleId": "army-ops", "type": "responsibility", "label": "Light Mechanised Infantry", "detail": "Served as an officer in a Light Mechanised Infantry battalion." },
+      { "id": "mops-customer-link", "roleId": "pa-roadmap", "type": "responsibility", "label": "Customer link", "detail": "Acting as the link between the customer and the technical roadmap build team on a current DSTL and MOD assignment." },
+      { "id": "mops-pa-specialists", "roleId": "pa-consultant", "type": "responsibility", "label": "PA specialists", "detail": "Regularly engaging with specialists across PA in operating model, data and security, commercial, legal and risk." }
+    ],
     "groups": [
       {
         "id": "responsibilities",
@@ -287,7 +295,7 @@
           {
             "id": "field-deployment",
             "title": "Field Deployment & Trials",
-            "summary": "Plan and execute live demonstrations, evaluations, and operational rollouts of hardware and software (such as unmanned systems, maritime/surveillance sensors, or C2 platforms).",
+            "summary": "Plan and execute live demonstrations, evaluations, and operational rollouts of hardware and software.",
             "evidence": [{ "item": "targeting" }, { "item": "wessex-storm" }, { "item": "planning-team" }],
             "skills": ["Complex Project Delivery", "Managing Risks & Dependencies"]
           },
@@ -295,28 +303,28 @@
             "id": "training",
             "title": "Training & Enablement",
             "summary": "Build playbooks and deliver hands-on instruction so military personnel can employ systems reliably under real-world conditions.",
-            "evidence": [{ "item": "specialist-equipment" }, { "item": "partner-assurance" }, { "item": "wales" }, { "item": "team-40" }, { "item": "hpo" }],
+            "evidence": [{ "item": "mops-training-packages" }, { "item": "mops-targeting-sops" }, { "item": "specialist-equipment" }, { "item": "partner-assurance" }, { "item": "mops-instructor" }, { "item": "wales" }, { "item": "team-40" }, { "item": "hpo" }],
             "skills": ["Coaching & Mentoring", "Empowering Teams"]
           },
           {
             "id": "feedback-loop",
             "title": "Product Feedback Loop",
             "summary": "Capture operational pain points, environmental constraints, and tactical lessons learned in the field, turning them into engineering and product priorities.",
-            "evidence": [{ "item": "targeting" }, { "item": "requirements" }, { "item": "strategy-feedback" }, { "item": "archive-requirements" }, { "item": "roadmap-ai-scanning" }],
+            "evidence": [{ "item": "mops-customer-link" }, { "item": "targeting" }, { "item": "requirements" }, { "item": "strategy-feedback" }, { "item": "archive-requirements" }, { "item": "roadmap-ai-scanning" }],
             "skills": ["Requirements Definition", "Continual Improvement"]
           },
           {
             "id": "coordination",
             "title": "Cross-Functional Coordination",
             "summary": "Align internal engineering, manufacturing, logistics, legal/export compliance, and business development teams with customer timelines and mission requirements.",
-            "evidence": [{ "item": "planning-team" }, { "item": "roadmap-coordination" }, { "item": "archive-controls" }, { "item": "archive-raido" }, { "qualification": "csm" }],
+            "evidence": [{ "item": "mops-pa-specialists" }, { "item": "planning-team" }, { "item": "roadmap-coordination" }, { "item": "archive-controls" }, { "item": "archive-raido" }, { "qualification": "csm" }],
             "skills": ["Cross-functional Leadership", "Operating Model Design", "Reporting"]
           },
           {
             "id": "liaison",
             "title": "Stakeholder & Customer Liaison",
             "summary": "Build trust with defence units, program offices, and partner forces through consistent on-the-ground execution and technical credibility.",
-            "evidence": [{ "item": "nato" }, { "item": "wessex-storm" }, { "item": "roadmap-evidence" }],
+            "evidence": [{ "item": "nato" }, { "item": "mops-customer-link" }, { "item": "wessex-storm" }, { "item": "roadmap-evidence" }],
             "skills": ["Stakeholder Management", "Emotional Intelligence", "Conflict Management"]
           }
         ]
@@ -328,14 +336,14 @@
           {
             "id": "background",
             "title": "Background",
-            "summary": "Prior military service, operational training, field engineering, or defence program/business development experience is common, especially for roles involving unmanned systems (UxS), reconnaissance, or maritime/air/ground domains.",
-            "evidence": [{ "role": "army-ops" }, { "qualification": "rmas" }, { "item": "commendation" }, { "role": "pa-consultant" }],
+            "summary": "Prior military service, operational training, field engineering, or defence program/business development experience is common.",
+            "evidence": [{ "role": "army-ops" }, { "item": "mops-infantry" }, { "qualification": "rmas" }, { "item": "commendation" }, { "role": "pa-consultant" }],
             "skills": []
           },
           {
             "id": "travel",
             "title": "Travel & Readiness",
-            "summary": "Many roles require frequent travel (often up to 50% or more), short-notice deployments, and comfort operating in non-standard or austere locations.",
+            "summary": "Based in West London and able to work from the office five days a week. Available for frequent travel to any country required.",
             "evidence": [{ "item": "partner-assurance" }, { "item": "adventurous-training" }, { "item": "international" }],
             "skills": []
           }

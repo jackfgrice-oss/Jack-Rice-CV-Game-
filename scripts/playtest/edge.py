@@ -438,6 +438,7 @@ MOPS_TEXT_MIN_FONT = """() => { const root = document.querySelector('.mops'); le
 def mops_expected():
     cv = json.load(open(os.path.join(os.path.dirname(__file__), "..", "..", "content", "cv.json")))
     items = {i["id"]: i for r in cv["roles"] for i in r.get("items", [])}
+    items.update({i["id"]: i for i in cv["missionOps"].get("items", [])})
     roles = {r["id"]: r for r in cv["roles"]}
     quals = {q["id"]: q for q in cv["qualifications"]}
     want = [cv["missionOps"]["intro"]]

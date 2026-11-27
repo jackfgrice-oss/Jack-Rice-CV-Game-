@@ -31,10 +31,13 @@ export const getLevels = () => cv.levels;
 export const getQualification = (id) => pick(id, 'qualification');
 export const getRole = (id) => pick(id, 'role');
 export const getItem = (id) => pick(id, 'item');
-// The role an item belongs to (for a source line under the item).
-export const getItemRole = (id) => {
-  pick(id, 'item');
-  return getRole(byId.get(id).roleId);
+// An item for the Mission Operations page, from the CV or from
+// missionOps.items, with the role it sits under (null if none).
+export const getEvidenceItem = (id) => {
+  const extra = (cv.missionOps?.items || []).find((it) => it.id === id);
+  if (extra) return { item: extra, role: extra.roleId ? getRole(extra.roleId) : null };
+  const item = pick(id, 'item');
+  return { item, role: getRole(byId.get(id).roleId) };
 };
 // The Mission Operations page content, or null when cv.json has none.
 export const getMissionOps = () => cv.missionOps ?? null;

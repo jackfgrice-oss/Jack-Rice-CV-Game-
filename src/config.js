@@ -118,6 +118,6 @@ export const ROLE_PAGE = {
   button: `Link to ${TITLE_SCREEN.subtitle}`,
   back: 'Back to CV',
   contents: 'On this page',
-  fromCv: 'From the CV',
+  experience: 'Experience',
   skills: 'Related skills',
 };
