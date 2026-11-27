@@ -58,9 +58,8 @@ export const LEVEL_DESIGN = [
       qualifications: [],
       roles: ['athlete'],
       items: {
-        // One drive per entry in gb-caps.caps, in order; the first tackle of
-        // each drive shows these items.
-        driveItems: ['ntu-renegades', 'international', 'army-mvp'],
+        // One drive (the last cap); each tackle shows the next of these items.
+        tackleItems: ['ntu-renegades', 'international', 'army-mvp'],
         finale: ['gb-caps'],
       },
       capsItem: 'gb-caps',

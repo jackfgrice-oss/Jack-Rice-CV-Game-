@@ -245,10 +245,9 @@ export function validateCv(cv, design = [], { kitCodes = null } = {}) {
     if (refs.capsItem) {
       const item = (cv.roles || []).flatMap((r) => r.items || []).find((x) => x.id === refs.capsItem);
       if (!item) err(`design "${d.id}": caps item "${refs.capsItem}" does not exist`);
-      else if (!Array.isArray(item.caps)) err(`design "${d.id}": item "${refs.capsItem}" has no caps array for the drives`);
-      else if ((refs.items?.driveItems || []).length !== item.caps.length) {
-        err(`design "${d.id}": ${refs.items.driveItems.length} drive items for ${item.caps.length} caps`);
-      }
+      else if (!Array.isArray(item.caps) || !item.caps.length) err(`design "${d.id}": item "${refs.capsItem}" has no caps array for the drive`);
+      // Downs 1-3 each end in a tackle before the 4th-down pass, so at most 3 tackle items
+      if ((refs.items?.tackleItems || []).length > 3) err(`design "${d.id}": more than 3 tackle items`);
     }
   });
   if (design.length && cv.levels?.length !== design.length) {

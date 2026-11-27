@@ -68,7 +68,7 @@ A short browser game that presents Jack Rice's CV as four playable levels: Backg
 **Each level:**
 - **Hub map:** a stylised pixel map of the UK and northern Europe, in the Hub palette. Each level has a pin: Nottingham (Background), Helsinki (Football), Wales (Military) and London (PA). Smaller markers show Germany, Finland and Corsica. A dashed path links the pins in level order, and Jack walks between them.
 - **Background:** a sunny side-scroller with three parallax layers (sky bands, far skyline, street front), as in `pixel-city.png`. It runs from a red-brick university campus, past a gym, to the London skyline.
-- **Football:** matches the style frame. A crowd fills the stands along the top, with "GREAT BRITAIN" ad boards and a sideline bench below them. Mown stripes run every 5 yards, with yard numbers (upside down on the far side) and the helmet logo at midfield. Lighting changes by drive: daytime against Sweden, dusk against Russia, and floodlit night against Finland in Helsinki. The scoreboard shows each opponent's flag and kit.
+- **Football:** matches the style frame. A crowd fills the stands along the top, with "GREAT BRITAIN" ad boards and a sideline bench below them. Mown stripes run every 5 yards, with yard numbers (upside down on the far side) and the helmet logo at midfield. The one drive is floodlit night against Finland in Helsinki. The scoreboard shows each opponent's flag and kit.
 - **Military:** a ¾ top-down view (like Stardew Valley, not isometric, to keep collisions simple), with detail and warmth taken from `command-post.png`. The setting is the Welsh hills in heavy rain: rolling hills, dry-stone walls, sheep, mud tracks and mist. Rain falls as 1px diagonal streaks with ripples in puddles, and drops to a light drizzle when reduced motion is on. Objectives are sandbagged positions and tents with crates. The finale moves indoors to an ops room: dark, with a wall of screens and computers glowing cyan, green and amber, and a map table. The screens show the headline stats and the targeting meter.
 - **PA:** a bright modern office in side view, with white walls, big windows onto London, light wood desks, plants and a glass meeting room. The Scrum board is a large whiteboard with pixel sticky-note tickets in yellow, pink, blue and green. Jack stands beside it in his suit. The power-ups are text badges reading "CSM" and "CMI L7", with no official logos.
 
@@ -100,11 +100,11 @@ A short browser game that presents Jack Rice's CV as four playable levels: Backg
 ### 2. American Football: "Game day"
 - **Style**: the angled top-down field from the style frame. Jack is #3, the middle linebacker, on defence for GB.
 - **The read**: before each snap, the offence's likely routes show as dotted lines. The player moves Jack with the arrow keys and presses Space to tackle when the ball carrier is in range. A missed tackle replays the down.
-- **Drives**: three drives, one for each entry in `gb-caps.caps`, in order (Sweden, Russia, Finland). Each drive lasts about 25–30 seconds.
-  - Drive 1 against Sweden: the first tackle shows `ntu-renegades`. A third-down stop ends the drive and awards cap 1.
-  - Drive 2 against Russia: the first tackle shows `international`. A stop awards cap 2.
-  - Drive 3 against Finland (Helsinki, floodlit): the first tackle shows `army-mvp`. The finale is an interception returned for a touchdown, which awards cap 3 and opens the `gb-caps` FactCard.
-- **HUD**: score with flags, drive number out of 3, down and distance, and caps out of 3 (helmet icons fill gold as caps are won).
+- **How to play**: the level opens with a How-to-play card (the controls for the device, the route read, tackling and the 4th-down interception). The drive starts when it closes.
+- **Drive**: one drive (Jack's call, Nov 2026), against the last entry in `gb-caps.caps` (Finland, Helsinki, floodlit). The earlier caps show as already won. Four downs; a first down resets them.
+  - Tackles on downs 1–3 show `ntu-renegades`, `international` and `army-mvp`, one per tackle, in that order.
+  - On 4th down the offence passes. The finale is an interception returned for a touchdown, which awards cap 3 and opens the `gb-caps` FactCard.
+- **HUD**: score with flags, down and distance, and caps out of 3 (helmet icons fill gold as caps are won).
 
 ### 3. Military: "Operations"
 - **Style**: a top-down map of the Welsh hills in the rain (see Art direction). The player moves Jack between objectives. No combat.

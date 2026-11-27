@@ -65,7 +65,7 @@ Phases 2–4 are done: art kit and all four levels with final art. The game open
 
 - 480×270 stage with integer zoom where possible, letterboxed in the level's darkest colour. Portrait phones get a rotate prompt; the HTML cards, the CV page and the Mission Operations page work in either orientation (the prompt stays off them).
 - `src/scenes/BaseLevel.js` holds the shared level behaviour: collected keys and HUD bar, FactCards that pause play, checkpoint respawn with "Skip level" after two failures in a row, pause on blur, and the SummaryCard.
-- Football ("Game day") is complete: three drives from `gb-caps.caps`, route read, tackles, replayed downs and the interception return. `python3 scripts/playtest/football.py` plays it through.
+- Football ("Game day") is complete: a How-to-play card, then one floodlit drive against the last entry in `gb-caps.caps` (four downs, one item per tackle, replayed downs, and the 4th-down interception return). `python3 scripts/playtest/football.py` plays it through.
 - Military ("Operations") is complete: a lane to a cattle grid (the rain starts once Jack crosses it), the gate, six objectives and bonus intel, fingerposts named after places on the Brecon training area, then the ops-room sorting game and the commendation card. `python3 scripts/playtest/military.py` plays it through.
 - PA ("Delivery") is complete: the sprint board with blockers and badges, epic cards and the Sprint review. `python3 scripts/playtest/pa.py` plays it through.
 

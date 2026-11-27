@@ -1,21 +1,24 @@
 import Phaser from 'phaser';
 import BaseLevel from './BaseLevel.js';
 import { STAGE, UI, KITS, PALETTES, IS_TOUCH, FONT_HEAD, toHex } from '../config.js';
+import { el } from '../ui/dom.js';
 import { getItem } from '../data/cv.js';
 import { createTouchControls, createJoystick } from '../ui/TouchControls.js';
 import { setHint, setControlToggle } from '../ui/SkipButton.js';
 import { play as sfx } from '../audio.js';
 
 // Level 2 "Game day": the angled top-down field from docs/art/football_gameplay.png.
-// Jack is #3 at middle linebacker, on defence for GB. One drive per entry in
-// gb-caps.caps (read from cv.json), in order. Before each snap the offence's
-// likely routes show as dotted lines; the player moves Jack and presses Space
-// to tackle the ball carrier in range. A missed tackle replays the down. A
-// third-down stop ends the drive and awards a cap. The last drive ends with an
-// interception returned for a touchdown, which opens the gb-caps FactCard.
+// Jack is #3 at middle linebacker, on defence for GB. One drive, against the
+// last entry in gb-caps.caps (read from cv.json), under floodlights; the caps
+// before it show as already won. A How-to-play card opens the level. Before
+// each snap the offence's likely routes show as dotted lines; the player moves
+// Jack and presses Space to tackle the ball carrier in range. A missed tackle
+// replays the down. Each tackle shows the next tackle item. On 4th down the
+// offence passes: an interception returned for a touchdown wins the last cap
+// and opens the gb-caps FactCard.
 //
 // No CV text lives here: opponents, codes and venues come from cv.json, and
-// the drive items come from LEVEL_DESIGN refs.
+// the tackle items come from LEVEL_DESIGN refs.
 
 const GEN = `${import.meta.env.BASE_URL}assets/gen/`;
 const BRAND = `${import.meta.env.BASE_URL}assets/brand/`;
@@ -29,7 +32,8 @@ const WHIFF_MS = 450;
 const BANNER_MS = 1300;
 const RETURN_SPEED = 95;
 const START_YARD = 30;
-const DOWNS = 3;
+const DOWNS = 4; // the 4th down is the pass play (the interception)
+const CARRIER_SPEED = 56;
 
 const CONTROLS_KEY = 'jrcv:controls:v1';
 const readControlsChoice = () => {
@@ -63,7 +67,7 @@ export default class Football extends BaseLevel {
   preload() {
     this.load.setPath(GEN);
     this.load.json('fb-layout', 'football.json');
-    for (const m of ['day', 'dusk', 'night']) this.load.image(`fb_${m}`, `fb_${m}.png`);
+    this.load.image('fb_night', 'fb_night.png'); // one drive, under floodlights
     this.load.spritesheet('jack_td', 'jack_topdown_football.png', { frameWidth: 12, frameHeight: 18 });
     this.load.spritesheet('player_gb', 'player_gb.png', { frameWidth: 12, frameHeight: 18 });
     for (const code of Object.keys(KITS)) {
@@ -77,14 +81,15 @@ export default class Football extends BaseLevel {
     this.L = this.cache.json.get('fb-layout');
     this.capsItem = getItem(this.design.refs.capsItem);
     this.caps = this.capsItem.caps; // [{ opponent, code, venue?, date? }]
-    this.driveItems = this.design.refs.items.driveItems; // one item id per drive
+    this.drive = this.caps[this.caps.length - 1]; // the one drive: the last cap
+    this.tackleItems = this.design.refs.items.tackleItems; // shown on successive tackles
     this.cameras.main.setBounds(0, 0, this.L.width, this.L.height);
 
     this.midY = Math.round((this.L.fieldTop + this.L.fieldBottom) / 2);
     this.yardX = (yard) => this.L.endZone + yard * this.L.pxPerYard;
     this.xYard = (x) => (x - this.L.endZone) / this.L.pxPerYard;
 
-    this.fieldImage = this.add.image(0, 0, 'fb_day').setOrigin(0, 0).setDepth(-20);
+    this.fieldImage = this.add.image(0, 0, 'fb_night').setOrigin(0, 0).setDepth(-20);
     for (const b of this.L.boards) {
       this.add.text(b.x, b.y, 'GREAT BRITAIN', { fontFamily: FONT_HEAD, fontSize: '8px', color: UI.paper, resolution: 1 }).setDepth(-19);
     }
@@ -109,9 +114,25 @@ export default class Football extends BaseLevel {
     this.setControls(readControlsChoice());
 
     this.score = { gb: 0, opp: 0 };
-    this.capsWon = 0;
+    this.capsWon = this.caps.length - 1; // the earlier caps are already won
     this.players = [];
-    this.startDrive(0);
+    this.updateHudCount();
+    this.showHowTo({ title: this.design.name, steps: this.howToSteps(), onClose: () => this.startDrive() });
+  }
+
+  // Game text only: how a play works and what the controls are.
+  howToSteps() {
+    const key = (k) => el('span', { class: 'key' }, k);
+    const act = IS_TOUCH ? 'tap TACKLE' : ['press ', key('SPACE')];
+    return [
+      'You are #3, the linebacker with the gold ring. One drive, four downs.',
+      'Before each snap, dotted lines show the routes the offence might run. Read them, then get in the way.',
+      IS_TOUCH
+        ? 'Move with your left thumb, and tap TACKLE when the ball carrier is close.'
+        : [key('← ↑ → ↓'), ' or ', key('WASD'), ' to move, ', key('SPACE'), ' to tackle when the ball carrier is close.'],
+      ['On 4th down they throw: get to the ball and ', act, ' to intercept it and score.'],
+      'Miss and the down is replayed.',
+    ];
   }
 
   // Touch devices choose between the floating joystick (default) and the d-pad;
@@ -176,8 +197,7 @@ export default class Football extends BaseLevel {
 
   updateHudCount() {
     if (!this.scoreText) return;
-    const drive = this.caps?.[this.driveIndex ?? 0];
-    const code = drive ? drive.code : '';
+    const code = this.drive ? this.drive.code : '';
     this.drawFlag(this.flagGb, 6, 5, 'GB');
     const gbStr = `GB ${this.score?.gb ?? 0}`;
     this.scoreText.setText(gbStr);
@@ -191,7 +211,7 @@ export default class Football extends BaseLevel {
     const down = this.down ?? 1;
     const dist = this.distanceToGo ?? 10;
     const ord = ['1ST', '2ND', '3RD', '4TH'][down - 1];
-    this.hud.setCenter(`DRIVE ${(this.driveIndex ?? 0) + 1}/${this.caps?.length ?? 3}  ${ord} & ${dist}`);
+    this.hud.setCenter(`${ord} & ${dist}`);
     this.capsText.setText(`CAPS ${this.capsWon}/${this.caps?.length ?? 3}`);
     this.helmets.forEach((h, i) => {
       const won = i < this.capsWon;
@@ -225,11 +245,8 @@ export default class Football extends BaseLevel {
 
   // ---- drives and downs ----
 
-  startDrive(i) {
-    this.driveIndex = i;
-    this.drive = this.caps[i];
-    this.driveItemShown = false;
-    this.fieldImage.setTexture(`fb_${this.L.lightings[Math.min(i, this.L.lightings.length - 1)]}`);
+  startDrive() {
+    this.itemsShown = 0;
     this.lineOfScrimmage = START_YARD;
     this.firstDownYard = START_YARD + 10;
     this.down = 1;
@@ -238,11 +255,11 @@ export default class Football extends BaseLevel {
     const where = this.drive.venue ? ` · ${this.drive.venue}` : '';
     this.phase = 'banner';
     setHint(null);
-    this.showBanner(`DRIVE ${i + 1} OF ${this.caps.length} · v ${this.drive.opponent}${where}`, 1600).then(() => this.setupPlay());
+    this.showBanner(`v ${this.drive.opponent}${where}`, 1600).then(() => this.setupPlay());
   }
 
   isFinalePlay() {
-    return this.driveIndex === this.caps.length - 1 && this.down === DOWNS;
+    return this.down === DOWNS;
   }
 
   clearPlayers() {
@@ -364,7 +381,7 @@ export default class Football extends BaseLevel {
       if (p.route) {
         p.moving = true;
         p.seg = 0;
-        p.speed = p === this.carrier ? (this.driveIndex === 2 ? 62 : 56) : 48;
+        p.speed = p === this.carrier ? CARRIER_SPEED : 48;
       }
     }
     setHint(IS_TOUCH ? null : this.pass ? 'SPACE = INTERCEPT' : 'SPACE = TACKLE');
@@ -456,16 +473,9 @@ export default class Football extends BaseLevel {
     const spot = Math.max(this.lineOfScrimmage, this.xYard(this.carrier.x));
     const gained = Math.round(spot - this.lineOfScrimmage);
     const firstDown = spot >= this.firstDownYard;
-    const stop = !firstDown && this.down >= DOWNS;
 
     const after = () => {
       this.jack.tackling = false;
-      if (stop) {
-        this.capsWon += 1;
-        this.updateHudCount();
-        this.showBanner(`THIRD DOWN STOP · CAP ${this.capsWon}`, 1600).then(() => this.startDrive(this.driveIndex + 1));
-        return;
-      }
       if (firstDown) {
         this.lineOfScrimmage = Math.round(spot);
         this.firstDownYard = this.lineOfScrimmage + 10;
@@ -480,10 +490,11 @@ export default class Football extends BaseLevel {
     };
 
     const msg = firstDown ? `FIRST DOWN · ${gained} YDS` : `TACKLE · ${gained} YDS`;
-    if (!this.driveItemShown) {
-      // The first tackle of each drive shows that drive's item
-      this.driveItemShown = true;
-      this.showBanner(msg, 900).then(() => this.collect(`item:${this.driveItems[this.driveIndex]}`, { onClose: after }));
+    if (this.itemsShown < this.tackleItems.length) {
+      // Each tackle shows the next item; downs 1-3 each need a tackle, so all
+      // are shown before the 4th-down pass
+      const id = this.tackleItems[this.itemsShown++];
+      this.showBanner(msg, 900).then(() => this.collect(`item:${id}`, { onClose: after }));
     } else {
       this.showBanner(msg).then(after);
     }
@@ -521,8 +532,15 @@ export default class Football extends BaseLevel {
     this.capsWon += 1;
     this.updateHudCount();
     setHint(null);
-    this.showBanner('TOUCHDOWN · CAP 3', 1600).then(() => {
-      this.collect(`item:${this.capsItem.id}`, { onClose: () => this.finish() });
+    this.showBanner(`TOUCHDOWN · CAP ${this.capsWon}`, 1600).then(() => {
+      // Any tackle item not yet shown (not reachable in normal play) comes first
+      const rest = this.tackleItems.slice(this.itemsShown).map((id) => `item:${id}`);
+      this.itemsShown = this.tackleItems.length;
+      const next = () => {
+        const key = rest.shift() ?? `item:${this.capsItem.id}`;
+        this.collect(key, { onClose: key === `item:${this.capsItem.id}` ? () => this.finish() : next });
+      };
+      next();
     });
   }
 

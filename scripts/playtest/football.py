@@ -1,8 +1,11 @@
 """Plays the Football level like a player and checks the CLAUDE.md rules.
 
-Keyboard at 1280x720 and touch at 640x360. The bot chases the ball carrier and
-tackles in range; on the final play it goes for the ball. A separate run
-misses on purpose to check "replay the down" and "Skip level" after two misses.
+Keyboard at 1280x720 and touch at 640x360. The level is one drive against the
+last cap's opponent: a How-to-play card first (with the right controls), the
+earlier caps shown as won, one item per tackle, and the 4th-down pass to
+intercept. The bot chases the ball carrier and tackles in range; on the final
+play it goes for the ball. A separate run misses on purpose to check "replay
+the down" and "Skip level" after two misses.
 """
 import json
 import os
@@ -15,13 +18,14 @@ ROOT = Path(__file__).resolve().parents[2]
 BASE = os.environ.get("BASE", "http://localhost:4173/jack-rice-cv-game/")
 SHOTS = os.environ.get("SHOTS", "/tmp/playtest-shots"); os.makedirs(SHOTS, exist_ok=True)
 cv = json.load(open(ROOT / "content" / "cv.json"))
+cv_caps = next(it for r in cv["roles"] for it in r["items"] if it["id"] == "gb-caps")["caps"]
 problems = []
 
-JS = """() => { const s = window.__game.scene.getScene('Football'); if (!s || !s.jack) return null;
-  const c = s.carrier, p = s.pass; return { phase: s.phase, jx: s.jack.x, jy: s.jack.y,
+JS = """() => { const s = window.__game.scene.getScene('Football'); if (!s || !s.helmets) return null;
+  const c = s.carrier, p = s.pass, j = s.jack || { x: 0, y: 0 }; return { phase: s.phase || 'howto', jx: j.x, jy: j.y,
    cx: c ? c.x : null, cy: c ? c.y : null, cseg: c ? c.seg : 0, croute: c && c.route ? c.route : null, cspeed: c ? c.speed : 0,
    pass: p ? { t: p.t, to: p.to, bx: s.ball.x, by: s.ball.y } : null,
-   drive: s.driveIndex, down: s.down, caps: s.capsWon, fails: s.failStreak, collected: [...s.collected], paused: s.isPaused,
+   down: s.down, items: s.itemsShown, caps: s.capsWon, fails: s.failStreak, collected: [...s.collected], paused: s.isPaused,
    overlay: !!document.querySelector('.overlay'), summary: !!document.querySelector('.card-header'),
    title: (document.querySelector('.fact-title')||{}).textContent || null,
    skipVisible: !!(document.querySelector('#skip-level') && !document.querySelector('#skip-level').hidden),
@@ -49,7 +53,7 @@ def goto_football(page):
     page.evaluate("() => window.__game.scene.getScene('Background').finish()"); page.wait_for_selector(".card-footer .btn")
     page.click(".card-footer .btn"); page.wait_for_function("() => window.__game.scene.isActive('Hub')"); page.wait_for_timeout(300)
     page.evaluate("() => window.__game.scene.getScene('Hub').activate(1)")
-    page.wait_for_function("() => window.__game.scene.isActive('Football') && window.__game.scene.getScene('Football').jack"); page.wait_for_timeout(300)
+    page.wait_for_function("() => window.__game.scene.isActive('Football') && window.__game.scene.getScene('Football').helmets"); page.wait_for_timeout(300)
 
 
 class Keys:
@@ -123,11 +127,11 @@ def play(page, ctl, name, miss_first=0, shots=True):
         if st['overlay']:
             ctl.release()
             if st['title'] and (not cards or cards[-1] != st['title']): cards.append(st['title'])
-            if shots and st['title'] and ('card', st['drive']) not in seen:
-                page.screenshot(path=f"{SHOTS}/fb-{name}-card-drive{st['drive']+1}.png"); seen.add(('card', st['drive']))
+            if shots and ('card', len(cards)) not in seen:
+                page.screenshot(path=f"{SHOTS}/fb-{name}-card{len(cards)}.png"); seen.add(('card', len(cards)))
             page.wait_for_timeout(150); ctl.dismiss(); page.wait_for_timeout(120); continue
-        if shots and st['phase'] == 'read' and ('read', st['drive']) not in seen:
-            page.wait_for_timeout(300); page.screenshot(path=f"{SHOTS}/fb-{name}-read-drive{st['drive']+1}.png"); seen.add(('read', st['drive']))
+        if shots and st['phase'] == 'read' and ('read', st['down'], st['items']) not in seen and len(seen) < 12:
+            page.wait_for_timeout(300); page.screenshot(path=f"{SHOTS}/fb-{name}-read-{st['items']}-{st['down']}.png"); seen.add(('read', st['down'], st['items']))
         if st['phase'] not in ('read', 'play'):
             ctl.release(); page.wait_for_timeout(60); continue
         jx, jy = st['jx'], st['jy']
@@ -181,8 +185,16 @@ def run_full(p, name, viewport, touch, controls=None):
         if not page.locator("#ctrl").is_hidden(): problems.append(f"{name}: controls toggle shown on a non-touch device")
     ctl = (StickTouch(page) if controls == "stick" else Touch(page)) if touch else Keys(page)
     page.wait_for_timeout(500); page.screenshot(path=f"{SHOTS}/fb-{name}-0-start.png")
+    # the How-to-play card opens the level, with the controls for this device
+    howto = page.locator(".overlay-fact").inner_text() if page.locator(".overlay-fact").count() else ""
+    want = "TACKLE" if touch else "SPACE"
+    if "How to play" not in howto and "HOW TO PLAY" not in howto.upper(): problems.append(f"{name}: no How-to-play card at the start")
+    if want not in howto.upper() or ("WASD" in howto) == touch: problems.append(f"{name}: How-to card has the wrong controls: {howto[:120]!r}")
+    hud0 = page.evaluate("() => { const s = window.__game.scene.getScene('Football'); return [s.capsWon, s.caps.length, s.drive.opponent]; }")
+    if hud0[0] != hud0[1] - 1 or hud0[2] != cv_caps[-1]['opponent']: problems.append(f"{name}: start state {hud0}")
     res = play(page, ctl, name)
     print(f"  {name}: {res}")
+    if res['elapsed'] > 90: problems.append(f"{name}: the one drive took {res['elapsed']}s")
     expect_items = ['item:army-mvp', 'item:gb-caps', 'item:international', 'item:ntu-renegades']
     if res['collected'] != expect_items: problems.append(f"{name}: collected {res['collected']}")
     if res['caps'] != 3: problems.append(f"{name}: caps {res['caps']}")
@@ -208,9 +220,9 @@ def run_miss(p):
         if st['fails'] >= 2: break
         page.wait_for_timeout(100)
     st = page.evaluate(JS)
-    print(f"  miss run: fails={st['fails']}, down={st['down']}, drive={st['drive']}, skipVisible={st['skipVisible']}, hud='{st['hud']}'")
+    print(f"  miss run: fails={st['fails']}, down={st['down']}, skipVisible={st['skipVisible']}, hud='{st['hud']}'")
     if st['fails'] < 2 or not st['skipVisible']: problems.append("miss run: skip level not offered after two misses")
-    if st['down'] != 1 or st['drive'] != 0: problems.append("miss run: a missed tackle did not replay the same down")
+    if st['down'] != 1: problems.append("miss run: a missed tackle did not replay the same down")
     page.screenshot(path=f"{SHOTS}/fb-miss.png")
     page.click("#skip-level"); page.wait_for_selector(".card-header"); page.wait_for_timeout(200)
     status = page.inner_text(".card-header"); missed = page.locator(".card .missed").count()

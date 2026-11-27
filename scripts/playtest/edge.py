@@ -107,7 +107,7 @@ def test_replay(p):
         if k == "Military": ok = ok and st["raining"] is False and st["rainAlpha"] == 0
         print(f"  replay {k}: {st} how-to cards open={howto}")
         check(ok, f"replay {k}: second visit not clean: {st}")
-        check(howto == (1 if k == "PA" else 0), f"replay {k}: {howto} cards open on entry")
+        check(howto == (1 if k in ("PA", "Football") else 0), f"replay {k}: {howto} cards open on entry")
         close_cards(page)
         page.click("#skip"); page.wait_for_function("() => window.__game.scene.isActive('Debrief')")
         page.click("#skip"); page.wait_for_function("() => window.__game.scene.isActive('Hub')"); page.wait_for_timeout(300)
