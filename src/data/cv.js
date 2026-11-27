@@ -31,6 +31,13 @@ export const getLevels = () => cv.levels;
 export const getQualification = (id) => pick(id, 'qualification');
 export const getRole = (id) => pick(id, 'role');
 export const getItem = (id) => pick(id, 'item');
+// The role an item belongs to (for a source line under the item).
+export const getItemRole = (id) => {
+  pick(id, 'item');
+  return getRole(byId.get(id).roleId);
+};
+// The Mission Operations page content, or null when cv.json has none.
+export const getMissionOps = () => cv.missionOps ?? null;
 export const getLevel = (id) => {
   const level = cv.levels.find((l) => l.id === id);
   if (!level) throw new Error(`cv.json: no level with id "${id}"`);

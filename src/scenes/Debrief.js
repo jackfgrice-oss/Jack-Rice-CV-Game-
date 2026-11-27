@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
-import { UI, HUB_LETTERBOX } from '../config.js';
+import { UI, HUB_LETTERBOX, ROLE_PAGE } from '../config.js';
 import { setLetterbox } from '../ui/stage.js';
-import { getMeta, getProfile, getQualifications, getSkills, getTopLevelRoles, getChildRoles } from '../data/cv.js';
-import { setSkipMode, goToScene, setStageUiPlacement } from '../ui/SkipButton.js';
+import { getMeta, getProfile, getQualifications, getSkills, getTopLevelRoles, getChildRoles, getMissionOps } from '../data/cv.js';
+import { setSkipMode, goToScene, setStageUiPlacement, setHint } from '../ui/SkipButton.js';
 import { el, mountForScene } from '../ui/dom.js';
 import { qualificationEntry, itemBullet, headlineStats, roleMetaLine } from '../ui/cvBlocks.js';
 
@@ -19,6 +19,7 @@ export default class Debrief extends Phaser.Scene {
   create() {
     setSkipMode('back');
     setStageUiPlacement('bottom');
+    setHint(null); // the map's "TAP A PIN" would otherwise stay over the page
     this.cameras.main.setBackgroundColor(UI.navy_dk);
     setLetterbox(HUB_LETTERBOX);
 
@@ -77,6 +78,25 @@ export default class Debrief extends Phaser.Scene {
           el('p', { class: 'tagline' }, meta.tagline.join(' | ')),
           meta.location ? el('p', { class: 'location' }, meta.location) : null,
           contact,
+          // A real link (#mission-operations) so it can be copied or opened in a new tab
+          getMissionOps()
+            ? el(
+                'p',
+                { class: 'mops-link-row' },
+                el(
+                  'a',
+                  {
+                    class: 'btn mops-link',
+                    href: `#${ROLE_PAGE.hash}`,
+                    onclick: (e) => {
+                      e.preventDefault();
+                      goToScene('MissionOps');
+                    },
+                  },
+                  ROLE_PAGE.button,
+                ),
+              )
+            : null,
         ),
         el('section', { class: 'cv-section' }, el('h2', {}, 'Profile'), el('p', {}, getProfile())),
         el(

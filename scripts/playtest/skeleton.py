@@ -43,7 +43,7 @@ def min_font(page, selector):
       const root = document.querySelector(sel); if (!root) return null;
       let min = 999; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       while (w.nextNode()) { const t = w.currentNode; if (!t.textContent.trim()) continue;
-        const el = t.parentElement; if (el.closest('.sr-only') || el.closest('button')) continue;
+        const el = t.parentElement; if (el.closest('.sr-only') || el.closest('button') || el.closest('.btn')) continue;  // button-styled links count as buttons
         min = Math.min(min, parseFloat(getComputedStyle(el).fontSize)); }
       return min; }""", selector)
 

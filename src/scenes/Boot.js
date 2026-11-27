@@ -1,9 +1,9 @@
 import Phaser from 'phaser';
-import { validation } from '../data/cv.js';
+import { validation, getMissionOps } from '../data/cv.js';
 import { loadProgress, resetProgress } from '../data/progress.js';
 import { setSkipMode } from '../ui/SkipButton.js';
 import { el, uiRoot } from '../ui/dom.js';
-import { UI } from '../config.js';
+import { UI, ROLE_PAGE } from '../config.js';
 
 export default class Boot extends Phaser.Scene {
   constructor() {
@@ -44,8 +44,10 @@ export default class Boot extends Phaser.Scene {
       .catch(() => {})
       .then(() => {
         document.getElementById('splash')?.remove();
-        // ?map starts on the map (testing, or a direct link past the title screen)
-        this.scene.start(url.searchParams.has('map') ? 'Hub' : 'Title');
+        // #mission-operations opens the role page; ?map starts on the map
+        // (testing, or a direct link past the title screen)
+        if (url.hash === `#${ROLE_PAGE.hash}` && getMissionOps()) this.scene.start('MissionOps');
+        else this.scene.start(url.searchParams.has('map') ? 'Hub' : 'Title');
       });
   }
 

@@ -16,6 +16,7 @@ import Football from './scenes/Football.js';
 import Military from './scenes/Military.js';
 import PA from './scenes/PA.js';
 import Debrief from './scenes/Debrief.js';
+import MissionOps from './scenes/MissionOps.js';
 
 // One palette for canvas and HTML: expose the UI colours as CSS variables.
 const root = document.documentElement.style;
@@ -41,7 +42,7 @@ const game = new Phaser.Game({
     autoCenter: Phaser.Scale.CENTER_BOTH,
     parent: 'game',
   },
-  scene: [Boot, Title, Hub, Background, Football, Military, PA, Debrief],
+  scene: [Boot, Title, Hub, Background, Football, Military, PA, Debrief, MissionOps],
 });
 
 initStage(game);

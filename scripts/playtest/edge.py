@@ -23,9 +23,16 @@
   on a pin still works, Enter/Space start it, Skip to CV works from it, Jack's
   outfit follows the stage under his feet, and the prompt stays clear of the
   corner buttons on phones.
+- Mission Operations page: the CV's "Link to Mission Operations" opens it,
+  every area and every CV entry it points at shows (text as in cv.json), no
+  clearance text, the address shows #mission-operations while it is open,
+  Back to CV / Escape / Back to map leave it, a #mission-operations link
+  opens it straight away, and on a 360px phone it scrolls with no sideways
+  overflow and text of at least 16px.
 """
 import json
 import os
+import re
 
 from playwright.sync_api import sync_playwright
 
@@ -420,10 +427,122 @@ def test_title(p):
         finish("title desktop", b, errs)
 
 
+MOPS_TEXT_MIN_FONT = """() => { const root = document.querySelector('.mops'); let min = 999;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) { const t = w.currentNode; if (!t.textContent.trim()) continue;
+    const el = t.parentElement; if (el.closest('.sr-only') || el.closest('button') || el.closest('.btn')) continue;
+    min = Math.min(min, parseFloat(getComputedStyle(el).fontSize)); }
+  return min; }"""
+
+
+def mops_expected():
+    cv = json.load(open(os.path.join(os.path.dirname(__file__), "..", "..", "content", "cv.json")))
+    items = {i["id"]: i for r in cv["roles"] for i in r.get("items", [])}
+    roles = {r["id"]: r for r in cv["roles"]}
+    quals = {q["id"]: q for q in cv["qualifications"]}
+    want = [cv["missionOps"]["intro"]]
+    for g in cv["missionOps"]["groups"]:
+        want.append(g["title"])
+        for a in g["areas"]:
+            want += [a["title"], a["summary"]] + a.get("skills", [])
+            for ref in a["evidence"]:
+                if "item" in ref: want += [items[ref["item"]]["label"], items[ref["item"]]["detail"]]
+                if "role" in ref: want += [roles[ref["role"]]["title"], roles[ref["role"]].get("description", "")]
+                if "qualification" in ref: want += [quals[ref["qualification"]]["title"]]
+    return [w for w in want if w]
+
+
+def test_mission_ops(p):
+    want = mops_expected()
+    hash_ = "() => window.location.hash"
+    # desktop: CV -> link -> page -> contents jump -> Back to CV; Escape
+    b, page, errs = page_for(p)
+    page.click("#skip"); page.wait_for_function("() => window.__game.scene.isActive('Debrief')")
+    link = page.locator(".debrief .mops-link")
+    label, href = link.text_content(), link.get_attribute("href")
+    check(label == "Link to Mission Operations", f"mission ops: CV button reads {label!r}")
+    check(href == "#mission-operations", f"mission ops: CV button href {href!r}")
+    link.click(); page.wait_for_function("() => window.__game.scene.isActive('MissionOps')", timeout=3000); page.wait_for_timeout(200)
+    text = page.inner_text(".mops")
+    norm = lambda s: " ".join(s.split())
+    missing = [w for w in want if norm(w).lower() not in norm(text).lower()]  # h2 is upper-cased by CSS
+    check(not missing, f"mission ops: missing from the page: {[m[:40] for m in missing[:4]]}")
+    banned = [w for w in ("clearance", "itar", "export control") if re.search(rf"\b{w}\b", text, re.I)]
+    check(not banned, f"mission ops: page mentions {banned}")
+    check(page.evaluate(hash_) == "#mission-operations", f"mission ops: address hash {page.evaluate(hash_)!r} while open")
+    focused = page.evaluate("() => document.activeElement && document.activeElement.id")
+    check(focused == "mops-title", f"mission ops: focus on {focused!r}, not the heading")
+    areas = page.locator(".mops-toc a").count()
+    page.locator(".mops-toc a").last.click(); page.wait_for_timeout(200)
+    jump = page.evaluate("() => { const a = document.querySelectorAll('.mops-area'); return Math.round(a[a.length - 1].getBoundingClientRect().top); }")
+    check(abs(jump) < 40 and page.evaluate(hash_) == "#mission-operations", f"mission ops: contents link left the area at {jump}px / hash {page.evaluate(hash_)!r}")
+    page.screenshot(path=f"{SHOTS}/edge-mops-desktop-end.png")
+    page.locator(".mops-back").first.click(); page.wait_for_function("() => window.__game.scene.isActive('Debrief')", timeout=3000)
+    after = page.evaluate(hash_)
+    check(after == "", f"mission ops: hash {after!r} left after Back to CV")
+    page.locator(".debrief .mops-link").click(); page.wait_for_function("() => window.__game.scene.isActive('MissionOps')", timeout=3000)
+    page.evaluate("() => document.querySelector('.mops').scrollTop = 0"); page.wait_for_timeout(150)
+    page.screenshot(path=f"{SHOTS}/edge-mops-desktop.png")
+    page.keyboard.press("Escape"); page.wait_for_function("() => window.__game.scene.isActive('Debrief')", timeout=3000)
+    print(f"  mission ops desktop: button {label!r} -> page, {len(want)} strings all shown={not missing}, {areas} contents links, jump {jump}px, Back/Escape -> CV, hash cleared={after == ''}")
+    finish("mission ops desktop", b, errs)
+
+    # a #mission-operations link opens the page directly; Back to map leaves it
+    b, page, errs = page_for(p)
+    page.goto(BASE + "?debug#mission-operations")
+    try:
+        page.wait_for_function("() => window.__game && window.__game.scene.isActive('MissionOps')", timeout=4000); direct = True
+    except Exception:
+        direct = False
+    check(direct, "mission ops: #mission-operations did not open the page")
+    if direct:
+        skip = page.text_content("#skip")
+        page.click("#skip"); page.wait_for_function("() => window.__game.scene.isActive('Hub')", timeout=3000)
+        check(page.evaluate(hash_) == "", "mission ops: hash left after Back to map")
+        print(f"  mission ops deep link: opens directly, corner button {skip!r} -> map")
+    finish("mission ops deep link", b, errs)
+
+    # 360px phone: tap the link, finger-scroll, no sideways overflow, 16px text
+    b, page, errs = page_for(p, viewport={"width": 360, "height": 640}, touch=True)
+    t = IPhoneTouch(page.context, page)
+    page.evaluate("() => document.getElementById('skip').click()"); page.wait_for_selector(".debrief"); page.wait_for_timeout(300)
+    # upright phone: the CV page is not hidden by the rotate prompt, the corner
+    # buttons sit in the screen's corner, and the map's hint is gone
+    upright = page.evaluate("""() => { const r = document.querySelector('.rotate'); const s = document.getElementById('skip').getBoundingClientRect();
+      const h = document.getElementById('hint'); return { rotate: !!r && getComputedStyle(r).display !== 'none',
+      skipBottom: Math.round(innerHeight - s.bottom), skipLeft: Math.round(s.left), hint: !h.hidden }; }""")
+    check(not upright["rotate"], "mission ops phone: the rotate prompt covers the CV page")
+    check(0 <= upright["skipBottom"] <= 30 and upright["skipLeft"] <= 20, f"mission ops phone: corner buttons not in the corner {upright}")
+    check(not upright["hint"], "mission ops phone: the map's hint stays over the CV page")
+    page.screenshot(path=f"{SHOTS}/edge-cv-phone-upright.png")
+    box = page.locator(".debrief .mops-link").bounding_box()
+    check(box["height"] >= 44 and box["x"] + box["width"] <= 360, f"mission ops phone: CV button box {box}")
+    t.tap(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    page.wait_for_function("() => window.__game.scene.isActive('MissionOps')", timeout=3000); page.wait_for_timeout(300)
+    page.screenshot(path=f"{SHOTS}/edge-mops-phone-1.png")
+    sel = ".mops"
+    pb = page.locator(sel).bounding_box()
+    t.drag(pb["x"] + pb["width"] / 2, pb["y"] + pb["height"] * 0.75, -200)
+    top = page.locator(sel).evaluate("e => e.scrollTop")
+    over = page.locator(sel).evaluate("e => e.scrollWidth - e.clientWidth")
+    mf = page.evaluate(MOPS_TEXT_MIN_FONT)
+    check(top > 50, f"mission ops phone: page did not scroll under a finger ({top})")
+    check(over <= 0, f"mission ops phone: {over}px sideways overflow")
+    check(mf >= 16, f"mission ops phone: smallest text {mf}px")
+    h = page.locator(sel).evaluate("e => e.scrollHeight")
+    for i, y in enumerate((900, 2400)):
+        page.locator(sel).evaluate(f"e => e.scrollTop = {y}"); page.wait_for_timeout(100)
+        page.screenshot(path=f"{SHOTS}/edge-mops-phone-{i + 2}.png")
+    rot = page.evaluate("() => { const r = document.querySelector('.rotate'); return !!r && getComputedStyle(r).display !== 'none'; }")
+    check(not rot, "mission ops phone: the rotate prompt covers the Mission Operations page")
+    print(f"  mission ops phone: CV upright {upright}, tap -> page, drag scrollTop={top}, overflow={over}px, min font={mf}px, page height {h}px")
+    finish("mission ops phone", b, errs)
+
+
 with sync_playwright() as p:
     for t in (test_replay, test_rain_sound, test_card_after_finish, test_focus, test_portrait, test_reduced_motion,
               test_blocked_storage, test_resize, test_hub, test_controls_toggle, test_iphone_taps, test_iphone_notes,
-              test_touch_scroll, test_title):
+              test_touch_scroll, test_title, test_mission_ops):
         print(t.__name__)
         try:
             t(p)

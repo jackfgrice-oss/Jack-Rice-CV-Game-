@@ -35,17 +35,19 @@ The workflow reads the site's path from GitHub, so a renamed repo or a custom do
 
 - `?reset` clears saved progress.
 - `?map` skips the title screen and opens on the map (the play-test bots use it).
+- `#mission-operations` opens the Mission Operations page directly (a link to share), e.g. `https://jackfgrice-oss.github.io/Jack-Rice-CV-Game-/#mission-operations`.
 - `?debug` exposes `window.__game` (and `window.__audio`) for automated testing.
 
 ## Play-test bots
 
-Python 3 + Playwright, against `npm run preview` (port 4173): `scripts/playtest/skeleton.py` (hub, skip, debrief), one bot per level (`background.py`, `football.py`, `military.py`, `pa.py`), and `edge.py` for replays, focus and rotation, reduced motion, blocked storage, resizing and the Hub's tap handling.
+Python 3 + Playwright, against `npm run preview` (port 4173): `scripts/playtest/skeleton.py` (hub, skip, debrief), one bot per level (`background.py`, `football.py`, `military.py`, `pa.py`), and `edge.py` for replays, focus and rotation, reduced motion, blocked storage, resizing, the Hub's tap handling, the title screen and the Mission Operations page.
 
 ## Where things live
 
 - `content/cv.json` is the only source of CV text. Scenes read it through `src/data/cv.js`.
 - `src/config.js` holds the palette, timings and level design (cv.json ids only), and `TITLE_SCREEN`: the title screen's wording. Edit it to retarget the game for another role; `{name}` in the prompt is filled from cv.json.
 - The title screen (`src/scenes/Title.js`) is a side-scrolling day scene: Jack walks through the four stages in level order (campus, football ground, Welsh hills, London), changing outfit at each numbered sign. "Why <name>?" opens the map (tap, click, Space or Enter); its canvas text has an invisible HTML button over it for taps, keyboard and screen readers.
+- The Mission Operations page (`src/scenes/MissionOps.js`), opened by "Link to Mission Operations" on the CV page, lists each responsibility and requirement with the CV entries behind it. Its wording and the mapping live in `cv.json` > `missionOps`: each area has a `title`, a `summary`, `evidence` (`{ "item": id }`, `{ "role": id }` or `{ "qualification": id }`, shown as they read on the CV, in that order) and `skills` (names from `skills`). Edit the mapping there; the validator rejects unknown ids and skills. The button label and page heading are `ROLE_PAGE` in `src/config.js`.
 - `src/data/validate.js` is shared by the prebuild check and the Boot scene.
 - Text-heavy UI (SummaryCard, Debrief, Skip to CV) is HTML layered over the canvas, so it stays selectable and at full size on phones.
 - Touch controls (`src/ui/TouchControls.js`): a d-pad, or a floating analogue joystick that appears under the thumb anywhere in the left half of the screen. Football uses the joystick by default; the STICK / D-PAD button beside the sound toggle switches, and the choice is remembered.
@@ -61,7 +63,7 @@ Python 3 + Playwright, against `npm run preview` (port 4173): `scripts/playtest/
 
 Phases 2–4 are done: art kit and all four levels with final art. The game opens on a title screen; the map follows.
 
-- 480×270 stage with integer zoom where possible, letterboxed in the level's darkest colour. Portrait phones get a rotate prompt; the HTML cards and Debrief work in either orientation.
+- 480×270 stage with integer zoom where possible, letterboxed in the level's darkest colour. Portrait phones get a rotate prompt; the HTML cards, the CV page and the Mission Operations page work in either orientation (the prompt stays off them).
 - `src/scenes/BaseLevel.js` holds the shared level behaviour: collected keys and HUD bar, FactCards that pause play, checkpoint respawn with "Skip level" after two failures in a row, pause on blur, and the SummaryCard.
 - Football ("Game day") is complete: three drives from `gb-caps.caps`, route read, tackles, replayed downs and the interception return. `python3 scripts/playtest/football.py` plays it through.
 - Military ("Operations") is complete: a lane to a cattle grid (the rain starts once Jack crosses it), the gate, six objectives and bonus intel, fingerposts named after places on the Brecon training area, then the ops-room sorting game and the commendation card. `python3 scripts/playtest/military.py` plays it through.

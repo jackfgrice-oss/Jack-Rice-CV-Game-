@@ -109,3 +109,15 @@ export const TITLE_SCREEN = {
   subtitle: 'Mission Operations',
   prompt: 'Why {name}?',
 };
+
+// The role page linked from the CV (MissionOps scene). The content lives in
+// cv.json under missionOps; #mission-operations opens the page directly.
+export const ROLE_PAGE = {
+  hash: 'mission-operations',
+  heading: TITLE_SCREEN.subtitle,
+  button: `Link to ${TITLE_SCREEN.subtitle}`,
+  back: 'Back to CV',
+  contents: 'On this page',
+  fromCv: 'From the CV',
+  skills: 'Related skills',
+};

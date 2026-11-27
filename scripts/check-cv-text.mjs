@@ -14,7 +14,8 @@ const cv = JSON.parse(readFileSync(join(root, 'content', 'cv.json'), 'utf8'));
 
 // Machine fields, not CV text. `levels` is skipped as a whole: it only holds ids
 // and the four section names, which double as scene names (Background, Military).
-const SKIP_KEYS = new Set(['id', 'parentId', 'type', 'start', 'end', 'cvPdf', 'levels', 'code', 'date']);
+// `item`, `role` and `qualification` are missionOps evidence references (ids).
+const SKIP_KEYS = new Set(['id', 'parentId', 'type', 'start', 'end', 'cvPdf', 'levels', 'code', 'date', 'item', 'role', 'qualification']);
 const MIN_LEN = 3;
 const WINDOW = 5;
 
@@ -32,6 +33,10 @@ const phrases = new Set();
     for (const [k, v] of Object.entries(node)) collect(v, k);
   }
 })(cv, null);
+
+// A level title used elsewhere as a plain heading (missionOps "Background") is
+// still only a section name, so it is not flagged for matching a scene name.
+for (const l of cv.levels || []) phrases.delete(l.title);
 
 const files = [];
 (function walk(dir) {

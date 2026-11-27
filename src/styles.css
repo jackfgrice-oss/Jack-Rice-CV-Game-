@@ -689,6 +689,106 @@ body.touch .pxbtn-hint {
   margin-top: 10px;
 }
 
+/* ---- Mission Operations page (linked from the Debrief) ------------------- */
+
+.mops-link-row {
+  margin-top: 14px;
+}
+
+.page .btn {
+  display: inline-block;
+  max-width: 100%;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+}
+
+.mops-name {
+  font-weight: 700;
+  color: var(--ui-red);
+}
+
+.mops-intro {
+  margin-top: 6px;
+}
+
+.mops-actions {
+  margin-top: 14px;
+}
+
+.mops-actions-end {
+  margin-top: 32px;
+}
+
+.mops-toc {
+  margin-top: 24px;
+  padding: 10px 14px;
+  border: 2px solid var(--ui-ink);
+  box-shadow: inset 0 0 0 1px var(--ui-gold);
+  background: var(--ui-white);
+}
+
+.mops-toc-title {
+  font-weight: 700;
+  color: var(--ui-navy);
+}
+
+.mops-toc ul {
+  margin: 4px 0 0;
+  padding-left: 20px;
+}
+
+.mops-toc a {
+  display: inline-block;
+  padding: 6px 0;
+}
+
+.mops-area {
+  margin: 0 0 28px;
+  scroll-margin-top: 12px;
+}
+
+.mops-area-title {
+  font: 400 16px / 1.4 var(--font-head);
+  color: var(--ui-navy);
+  margin: 0;
+}
+
+.mops-area-title:focus {
+  outline: none;
+}
+
+.mops-summary {
+  margin-top: 6px;
+  padding-left: 14px;
+  border-left: 3px solid var(--ui-gold);
+  font-style: italic;
+}
+
+.mops-from {
+  margin: 14px 0 8px;
+  font-weight: 700;
+  color: var(--ui-shadow);
+}
+
+.mops-evidence {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* A qualification sits in the same box as the items around it */
+.mops-evidence .entry.plain {
+  padding: 10px 12px;
+  border: 2px solid var(--ui-ink);
+  background: var(--ui-white);
+}
+
+.item-source {
+  margin-top: 6px;
+  color: var(--ui-shadow);
+}
+
 .error-list {
   margin-top: 12px;
   padding-left: 20px;
@@ -723,6 +823,25 @@ body.touch .pxbtn-hint {
 .rotate-sub {
   margin-top: 8px;
   color: var(--ui-gold-lt);
+}
+
+/* The CV pages (Debrief, Mission Operations) read fine upright: no rotate
+   prompt over them, and the corner buttons sit in the screen's corner rather
+   than the letterboxed stage's, which is mid-screen on an upright phone. */
+#ui:has(> .page) > .rotate {
+  display: none;
+}
+
+body:has(#ui > .page) .stage-ui {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+
+body:has(#ui > .page) .stage-left {
+  left: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
 }
 
 /* ---- Touch controls (touch devices only) -------------------------------- */

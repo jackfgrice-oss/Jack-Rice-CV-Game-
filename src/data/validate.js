@@ -255,6 +255,10 @@ export function validateCv(cv, design = [], { kitCodes = null } = {}) {
     err(`cv.json has ${cv.levels?.length} levels; the game expects ${design.length}`);
   }
 
+  // missionOps (optional): the role page linked from the CV. Every reference
+  // must point at a real item, role, qualification or skill.
+  if (cv.missionOps !== undefined) validateMissionOps(cv, err);
+
   // every role and qualification should be used by some level
   const usedRoles = new Set((cv.levels || []).flatMap((l) => l.roles || []));
   const usedQuals = new Set((cv.levels || []).flatMap((l) => l.qualifications || []));
@@ -266,4 +270,59 @@ export function validateCv(cv, design = [], { kitCodes = null } = {}) {
   });
 
   return { errors, warnings };
+}
+
+function validateMissionOps(cv, err) {
+  const mo = cv.missionOps;
+  if (!mo || typeof mo !== 'object') {
+    err('missionOps must be an object');
+    return;
+  }
+  if (!isNonEmpty(mo.intro)) err('missionOps.intro must be a non-empty string');
+  if (!Array.isArray(mo.groups) || !mo.groups.length) {
+    err('missionOps.groups must be a non-empty array');
+    return;
+  }
+  const items = new Set((cv.roles || []).flatMap((r) => (r.items || []).map((i) => i.id)));
+  const roles = new Set((cv.roles || []).map((r) => r.id));
+  const quals = new Set((cv.qualifications || []).map((q) => q.id));
+  const skills = new Set(cv.skills || []);
+  const kinds = { item: items, role: roles, qualification: quals };
+  const ids = new Set();
+  mo.groups.forEach((g, gi) => {
+    const gw = `missionOps.groups[${gi}]`;
+    if (!isNonEmpty(g?.id)) err(`${gw}.id must be a non-empty string`);
+    if (!isNonEmpty(g?.title)) err(`${gw}.title must be a non-empty string`);
+    if (!Array.isArray(g?.areas) || !g.areas.length) {
+      err(`${gw}.areas must be a non-empty array`);
+      return;
+    }
+    g.areas.forEach((a, ai) => {
+      const w = `${gw}.areas[${ai}]`;
+      if (!isNonEmpty(a?.id)) err(`${w}.id must be a non-empty string`);
+      else if (ids.has(a.id)) err(`${w}: duplicate area id "${a.id}"`);
+      else ids.add(a.id);
+      if (!isNonEmpty(a?.title)) err(`${w}.title must be a non-empty string`);
+      if (!isNonEmpty(a?.summary)) err(`${w}.summary must be a non-empty string`);
+      if (!Array.isArray(a?.evidence) || !a.evidence.length) {
+        err(`${w}.evidence must be a non-empty array`);
+      } else {
+        a.evidence.forEach((ref, ri) => {
+          const keys = Object.keys(ref || {}).filter((k) => k in kinds);
+          if (keys.length !== 1 || Object.keys(ref).length !== 1) {
+            err(`${w}.evidence[${ri}] must have exactly one of "item", "role" or "qualification"`);
+            return;
+          }
+          const [k] = keys;
+          if (!kinds[k].has(ref[k])) err(`${w}.evidence[${ri}]: no ${k} with id "${ref[k]}"`);
+        });
+      }
+      if (a?.skills !== undefined) {
+        if (!Array.isArray(a.skills)) err(`${w}.skills must be an array`);
+        else a.skills.forEach((s) => {
+          if (!skills.has(s)) err(`${w}.skills: "${s}" is not in the skills list`);
+        });
+      }
+    });
+  });
 }

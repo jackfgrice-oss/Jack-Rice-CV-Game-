@@ -276,5 +276,71 @@
         "pa-roadmap": ["Coaching & Mentoring", "Stakeholder Management", "Requirements Definition", "Emotional Intelligence", "Cross-functional Leadership", "Reporting", "Operating Model Design"]
       }
     }
-  ]
+  ],
+  "missionOps": {
+    "intro": "In defence technology, Mission Operations (MOPs) bridges engineering, business development, and frontline military end users to deploy, test, and sustain autonomous systems, sensors, and command-and-control software in operational environments. Mission Operations personnel translate real-world field needs back into product requirements while ensuring armed forces and partner units can operate new capabilities safely and effectively.",
+    "groups": [
+      {
+        "id": "responsibilities",
+        "title": "Key Responsibilities",
+        "areas": [
+          {
+            "id": "field-deployment",
+            "title": "Field Deployment & Trials",
+            "summary": "Plan and execute live demonstrations, evaluations, and operational rollouts of hardware and software (such as unmanned systems, maritime/surveillance sensors, or C2 platforms).",
+            "evidence": [{ "item": "targeting" }, { "item": "wessex-storm" }, { "item": "planning-team" }],
+            "skills": ["Complex Project Delivery", "Managing Risks & Dependencies"]
+          },
+          {
+            "id": "training",
+            "title": "Training & Enablement",
+            "summary": "Build playbooks and deliver hands-on instruction so military personnel can employ systems reliably under real-world conditions.",
+            "evidence": [{ "item": "specialist-equipment" }, { "item": "partner-assurance" }, { "item": "wales" }, { "item": "team-40" }, { "item": "hpo" }],
+            "skills": ["Coaching & Mentoring", "Empowering Teams"]
+          },
+          {
+            "id": "feedback-loop",
+            "title": "Product Feedback Loop",
+            "summary": "Capture operational pain points, environmental constraints, and tactical lessons learned in the field, turning them into engineering and product priorities.",
+            "evidence": [{ "item": "targeting" }, { "item": "requirements" }, { "item": "strategy-feedback" }, { "item": "archive-requirements" }, { "item": "roadmap-ai-scanning" }],
+            "skills": ["Requirements Definition", "Continual Improvement"]
+          },
+          {
+            "id": "coordination",
+            "title": "Cross-Functional Coordination",
+            "summary": "Align internal engineering, manufacturing, logistics, legal/export compliance, and business development teams with customer timelines and mission requirements.",
+            "evidence": [{ "item": "planning-team" }, { "item": "roadmap-coordination" }, { "item": "archive-controls" }, { "item": "archive-raido" }, { "qualification": "csm" }],
+            "skills": ["Cross-functional Leadership", "Operating Model Design", "Reporting"]
+          },
+          {
+            "id": "liaison",
+            "title": "Stakeholder & Customer Liaison",
+            "summary": "Build trust with defence units, program offices, and partner forces through consistent on-the-ground execution and technical credibility.",
+            "evidence": [{ "item": "nato" }, { "item": "wessex-storm" }, { "item": "roadmap-evidence" }],
+            "skills": ["Stakeholder Management", "Emotional Intelligence", "Conflict Management"]
+          }
+        ]
+      },
+      {
+        "id": "requirements",
+        "title": "Typical Requirements & Context",
+        "areas": [
+          {
+            "id": "background",
+            "title": "Background",
+            "summary": "Prior military service, operational training, field engineering, or defence program/business development experience is common, especially for roles involving unmanned systems (UxS), reconnaissance, or maritime/air/ground domains.",
+            "evidence": [{ "role": "army-ops" }, { "qualification": "rmas" }, { "item": "commendation" }, { "role": "pa-consultant" }],
+            "skills": []
+          },
+          {
+            "id": "travel",
+            "title": "Travel & Readiness",
+            "summary": "Many roles require frequent travel (often up to 50% or more), short-notice deployments, and comfort operating in non-standard or austere locations.",
+            "evidence": [{ "item": "partner-assurance" }, { "item": "adventurous-training" }, { "item": "international" }],
+            "skills": []
+          }
+        ]
+      }
+    ]
+  }
 }
