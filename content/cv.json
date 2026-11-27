@@ -284,7 +284,7 @@
       { "id": "mops-targeting-sops", "roleId": "army-ops", "type": "achievement", "label": "Targeting SOPs", "detail": "Created and implemented Standard Operating Procedures (SOPs) for the precision targeting platform." },
       { "id": "mops-instructor", "roleId": "army-ops", "type": "achievement", "label": "Instructor Recommendation", "detail": "Awarded an Instructor Recommendation on the OC Mortars course." },
       { "id": "mops-infantry", "roleId": "army-ops", "type": "responsibility", "label": "Light Mechanised Infantry", "detail": "Served as an officer in a Light Mechanised Infantry battalion." },
-      { "id": "mops-customer-link", "roleId": "pa-roadmap", "type": "responsibility", "label": "Customer link", "detail": "Acting as the link between the customer and the technical roadmap build team on a current DSTL and MOD assignment." },
+      { "id": "mops-customer-link", "roleId": "pa-roadmap", "type": "responsibility", "label": "Customer link", "detail": "Acting as the link between the customer and the technical roadmap build team." },
       { "id": "mops-pa-specialists", "roleId": "pa-consultant", "type": "responsibility", "label": "PA specialists", "detail": "Regularly engaging with specialists across PA in operating model, data and security, commercial, legal and risk." }
     ],
     "groups": [
